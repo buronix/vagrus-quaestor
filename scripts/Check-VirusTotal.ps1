@@ -201,18 +201,37 @@ foreach ($artifact in $artifacts) {
         }
         # Inspect the behavioural report independently of the antivirus engine results.
         foreach ($section in 'behaviours','bundled_files','dropped_files','comments') {
-            $response = Invoke-VirusTotalRequest -Endpoint "files/$hash/${section}?limit=40"
-            if ($EvidenceDirectory) {
-                $response.Body | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath (Join-Path $EvidenceDirectory "$hash-$section.json") -Encoding utf8
-            }
-            if ($response.StatusCode -ne 200 -or !$response.Body.PSObject.Properties['data']) {
-                $result.UnavailableSections += $section
+            $endpoint = "files/$hash/${section}?limit=40"
+            $records = [Collections.Generic.List[object]]::new()
+            $page = 0
+            do {
+                $response = Invoke-VirusTotalRequest -Endpoint $endpoint
+                $page++
+                if ($EvidenceDirectory) {
+                    $response.Body | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath (Join-Path $EvidenceDirectory "$hash-$section-$page.json") -Encoding utf8
+                }
+                if ($response.StatusCode -ne 200 -or !$response.Body.PSObject.Properties['data']) {
+                    $result.UnavailableSections += "$section (page $page)"
+                    break
+                }
+                foreach ($record in $response.Body.data) { $records.Add($record) }
+                $endpoint = $null
+                if ($response.Body.links.next) {
+                    $next = [uri]$response.Body.links.next
+                    if ($next.Scheme -ne 'https' -or $next.Host -ne 'www.virustotal.com' -or $next.UserInfo -or
+                        !$next.AbsolutePath.StartsWith("/api/v3/files/$hash/$section")) {
+                        throw 'Unexpected VirusTotal pagination link.'
+                    }
+                    $endpoint = $next.PathAndQuery.Substring('/api/v3/'.Length)
+                }
+            } while ($endpoint)
+            if (!$records.Count) {
+                if ($section -eq 'behaviours') { $result.UnavailableSections += 'Behaviour analysis pending or unavailable' }
                 continue
             }
-            if ($response.Body.links.next) { $result.UnavailableSections += "$section (additional pages)" }
             switch ($section) {
                 'behaviours' {
-                    $result.BehaviourReports = @($response.Body.data | ForEach-Object {
+                    $result.BehaviourReports = @($records | ForEach-Object {
                         [pscustomobject]@{
                             Sandbox = $_.attributes.sandbox_name
                             Sigma = $_.attributes.sigma_analysis_results
@@ -227,9 +246,9 @@ foreach ($artifact in $artifacts) {
                     })
                     if (!$result.BehaviourReports.Count) { $result.UnavailableSections += 'Behaviour analysis pending or unavailable' }
                 }
-                'comments' { $result.Community = @($response.Body.data | ForEach-Object { $_.attributes.text }) }
+                'comments' { $result.Community = @($records | ForEach-Object { $_.attributes.text }) }
                 default {
-                    $result.Relationships += [pscustomobject]@{ Type=$section; Files=@($response.Body.data | Select-Object id,type,@{Name='Name';Expression={$_.attributes.meaningful_name}},@{Name='Counts';Expression={$_.attributes.last_analysis_stats}}) }
+                    $result.Relationships += [pscustomobject]@{ Type=$section; Files=@($records | Select-Object id,type,@{Name='Name';Expression={$_.attributes.meaningful_name}},@{Name='Counts';Expression={$_.attributes.last_analysis_stats}}) }
                 }
             }
         }
