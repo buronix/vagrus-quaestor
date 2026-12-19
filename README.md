@@ -4,6 +4,8 @@
 
 Plan a trade route in **Vagrus – The Riven Realms** and get a personalised trading plan that recommends what to buy, where to sell, and which faction deliveries fit into your journey.
 
+*Quaestor*, inspired by the Roman magistrate entrusted with public finances. In the Riven Realms, every comitatus has its own treasury to manage. Quaestor brings that role to your caravan, helping you plan its commerce and make the most of each journey.
+
 [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest) · [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29)
 
 ## Getting started
@@ -16,7 +18,7 @@ Quaestor uses your chosen itinerary and recalculates as your journey progresses.
 
 ## Cursus — your itinerary
 
-Build a route through discovered settlements, add stops at the beginning, end or next position, reorder them and track your progress along the journey. Save multiple itineraries, switch between them, copy existing routes and turn on Loop for recurring trade circuits. Cursus estimates movement and travel days between stops and advances as you travel. Its route definitions and campaign progress persist alongside your native saves.
+Build a route through discovered settlements, add stops at the beginning, end or next position, and track your progress along the journey. Drag and drop settlement rows or the Comitatus marker to change the travel order or your position in the itinerary, or use the arrow buttons. Save multiple itineraries, switch between them, copy existing routes and turn on Loop for recurring trade circuits. Cursus estimates movement and travel days between stops and advances as you travel.
 
 <img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus.png" width="480" alt="Cursus showing a saved route, current comitatus position and estimated travel days">
 
@@ -124,7 +126,7 @@ See active Journal objectives grouped by the relevant settlements on your itiner
 
 ## Optional Dux integration
 
-With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installed, enable Dux integration in **Options → Mods → Vagrus Quaestor** using the optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
+With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installed (requires the upcoming Dux 0.7.1 release), enable Dux integration in **Options → Mods → Vagrus Quaestor** using the optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
 
 ## Requirements and installation
 
@@ -137,9 +139,13 @@ With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installe
 3. Download the latest release ZIP and extract it next to `Vagrus.exe`.
 4. Load a campaign and use the road and abacus icons on the HUD to open Cursus and Quaestorium.
 
-Alternatively, run `Install-Quaestor.ps1 -GamePath <game directory>` or `bash install-quaestor.sh <game directory>` from the extracted archive.
+Market prices and distant stock are estimates drawn from observed game data. Confirm current quotes and delivery conditions as you arrive.
 
-Market prices and distant stock are estimates drawn from observed game data. Confirm current quotes and delivery conditions as you arrive. Quaestor stores its own routes and optional diagnostics under `BepInEx/quaestor/`. To uninstall, close the game and remove `BepInEx/plugins/VagrusQuaestor/` and `Mods/VagrusQuaestor/`. Retain the route data if you want to use it again. The native saves remain playable.
+### Existing campaigns and uninstallation
+
+You can install, update or remove Quaestor between game sessions in an existing campaign. Quaestor saves named itineraries and route checkpoints separately under `BepInEx/quaestor/`. It reads the native save's identity to associate the corresponding checkpoint. Installing or uninstalling the mod does not modify the native save format or its contents. Trades and missions you confirm through the game are saved normally by Vagrus.
+
+To uninstall, close the game and remove `BepInEx/plugins/VagrusQuaestor/` and `Mods/VagrusQuaestor/`. Continue your existing campaign normally. Retain the separate `BepInEx/quaestor/` directory to recover your routes if you install the mod again.
 
 On Linux and Steam Deck, use the Windows build through Proton with the framework launch options. Quaestor has been tested on Windows; in-game Proton testing is pending.
 
@@ -151,13 +157,13 @@ Install the [.NET SDK 6.0.428](https://dotnet.microsoft.com/en-us/download/dotne
 dotnet build src/Quaestor/Quaestor.csproj -c Release "-p:VagrusGameDir=C:\Steam\steamapps\common\Vagrus - The Riven Realms"
 ```
 
-To build and package from the repository root or the bundled src directory, run:
+To build and package from the source repository, run:
 
 ```powershell
 ./scripts/Build.ps1 -GamePath "C:\Steam\steamapps\common\Vagrus - The Riven Realms"
 ```
 
-On Linux, use `bash scripts/build.sh <game directory>`. The ZIP is written to `dist/`.
+On Linux, use `bash scripts/build.sh <game directory>`. The ZIP is written to `dist/`. The direct .NET build command above also works with the bundled source. The build and installation scripts are maintained in the GitHub repository.
 
 Each GitHub release includes its exact SHA-256 checksums, source commit and VirusTotal reports for the ZIP and DLL. The bundled `SOURCE.txt` identifies the corresponding source tag and commit.
 

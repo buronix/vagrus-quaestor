@@ -6,7 +6,7 @@ Choose where your comitatus travels and get a trading plan for the journey. Quae
 
 ## Full description
 
-Make the most of each journey across the Riven Realms. Quaestor combines a saved itinerary with trade recommendations, market comparisons and mission information so you can plan your caravan's business between settlements.
+The Roman quaestor was entrusted with public finances. In the Riven Realms, every comitatus has its own treasury to manage. Make the most of each journey across the Riven Realms. Quaestor combines a saved itinerary with trade recommendations, market comparisons and mission information so you can plan your caravan's business between settlements.
 
 [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest)
 
@@ -20,7 +20,7 @@ You remain in control of every trade and journey.
 
 ### Cursus — your itinerary
 
-Build a route through discovered settlements and see estimated movement and travel days for each leg. Add or reorder stops, save named routes, switch or copy them and turn on Loop for recurring circuits. Cursus tracks your current position and restores your itinerary and progress alongside native saves.
+Build a route through discovered settlements and see estimated movement and travel days for each leg. Drag and drop settlement rows or the Comitatus marker to change the travel order or your position in the itinerary, or use the arrow buttons. Save named routes, switch or copy them and turn on Loop for recurring circuits. Cursus tracks your current position and restores your itinerary and progress alongside native saves.
 
 <img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus.png" width="480" alt="A saved itinerary with your current position and the travel estimate for each leg">
 
@@ -126,7 +126,7 @@ Review active Journal objectives grouped by the relevant settlements, including 
 
 ### Optional Dux integration
 
-With [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 or later installed, enable the optional integration in Options → Mods → Vagrus Quaestor using the [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
+With [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 or later installed (requires the upcoming Dux 0.7.1 release), enable the optional integration in Options → Mods → Vagrus Quaestor using the [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
 
 ### Requirements and installation
 
@@ -139,7 +139,7 @@ With [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 
 3. Extract the Quaestor ZIP next to Vagrus.exe.
 4. Load a campaign and use the road and abacus HUD icons to open Cursus and Quaestorium.
 
-To uninstall, close the game and remove BepInEx/plugins/VagrusQuaestor/ and Mods/VagrusQuaestor/. Retain the local route data under BepInEx/quaestor/ if you want to use it again.
+You can install, update or uninstall Quaestor between game sessions in an existing campaign. It keeps its itineraries and route checkpoints separately under BepInEx/quaestor/ and reads the native save identity to associate checkpoints. Installation and removal leave native save files intact. Trades and missions confirmed through the native game controls are saved normally. To uninstall, close the game and remove BepInEx/plugins/VagrusQuaestor/ and Mods/VagrusQuaestor/. Continue your existing campaign normally. Retain the local route data under BepInEx/quaestor/ to recover routes if you reinstall.
 
 On Linux or Steam Deck, use the Windows build through Proton with the framework's launch options. Quaestor has been tested on Windows. In-game Proton testing is pending.
 
