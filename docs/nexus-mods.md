@@ -8,6 +8,8 @@ Build and save trade itineraries, compare resale opportunities, plan cargo purch
 
 Manage your commerce across the Riven Realms with **Vagrus Quaestor**. Build a route through discovered settlements, evaluate trade opportunities along it, and track the available space on your comitatus.
 
+[Nexus Mods listing](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Version 0.2.0 and release verification](https://github.com/buronix/vagrus-quaestor/releases/tag/v0.2.0)
+
 **Cursus** is the route editor. Create and save named routes, reorder stops, use recurring loops, see estimated travel time and follow your campaign progress. Switch itineraries whenever your plans change.
 
 ![Choose a settlement to add to your itinerary](../assets/screenshots/cursus-choose-market.png)
@@ -76,13 +78,11 @@ Accept recommended faction deliveries directly from Tabula or browse available o
 
 *Journal objectives grouped by settlement, including destinations outside the current route.*
 
-**Optional Dux integration** sends the next Cursus destination to Dux once on departure when enabled.
-
-**[Screenshot placeholder: Dux integration]**
+**Optional [Dux integration](https://www.nexusmods.com/vagrustherivenrealms/mods/28)** sends the next Cursus destination to Dux 0.7.1 or later once on departure when enabled.
 
 ### Requirements and installation
 
-Install Vagrus Mod Framework, launch Vagrus once, close the game, and extract the release ZIP next to Vagrus.exe. Open the Cursus and Quaestorium HUD icons in a campaign. The optional Mod Configuration Menu provides the Dux integration setting. The supported build is Windows x64 with BepInEx 6 for Unity IL2CPP.
+Install [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.38.1 or later, launch Vagrus once, close the game, and extract the release ZIP next to Vagrus.exe. Open the Cursus and Quaestorium HUD icons in a campaign. The optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5) provides the Dux integration setting. The supported build is Windows x64 with BepInEx 6 for Unity IL2CPP.
 
 Trade estimates use observed historical prices and projected stock. Confirm the actual market offer on arrival. The mod stores route information in its own local data directory alongside independent native saves.
 
@@ -95,4 +95,4 @@ The ZIP contains the matching C# source and build instructions. The GitHub relea
 
 ### Credits and license
 
-Thanks to Lost Pilgrims Studio, Krugmods, and the BepInEx, HarmonyX and Il2CppInterop contributors. Quaestor is released under GPL-3.0. The source and notices will be available from the GitHub repository. OpenAI Codex assisted with the C# implementation under the direction of buronix. Buronix tests the mod in-game and supplied the promotional artwork.
+Thanks to Lost Pilgrims Studio, Krugmods, and the BepInEx, HarmonyX and Il2CppInterop contributors. Quaestor is released under [GPL-3.0](https://github.com/buronix/vagrus-quaestor/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-quaestor/blob/main/THIRD-PARTY-NOTICES.md). OpenAI Codex assisted with the C# implementation and listing text under the direction of buronix. Buronix tests the mod in-game and supplied the AI-assisted promotional artwork.

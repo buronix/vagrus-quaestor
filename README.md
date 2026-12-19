@@ -4,6 +4,8 @@
 
 A commerce and itinerary companion for **Vagrus – The Riven Realms**.
 
+[GitHub Releases](https://github.com/buronix/vagrus-quaestor/releases) · [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29) (listing awaiting publication)
+
 Plan a trade route, compare prices along the journey, and make the most of the cargo space on your comitatus. Quaestor brings together your itinerary, market information and faction deliveries in two campaign windows.
 
 ## Cursus — your itinerary
@@ -113,8 +115,6 @@ See active Journal objectives grouped by the relevant settlements on your itiner
 ## Optional Dux integration
 
 With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installed, enable Dux integration in **Options → Mods → Vagrus Quaestor** using the optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
-
-**[Screenshot placeholder: route destination or Dux overlay. File: `assets/screenshots/dux-integration.png`.]**
 
 ## Requirements and installation
 
