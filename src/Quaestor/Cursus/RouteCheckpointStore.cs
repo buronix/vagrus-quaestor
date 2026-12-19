@@ -14,6 +14,9 @@ internal sealed partial class RouteCheckpointStore
 {
     internal const int CurrentSchema = 3;
 
+    /**
+        <summary>Route and progress snapshot associated with a native save fingerprint, including the selected library revision.</summary>
+    */
     internal sealed class Checkpoint
     {
         public int Schema { get; set; } = CurrentSchema;

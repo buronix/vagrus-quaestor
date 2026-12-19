@@ -14,6 +14,9 @@ internal sealed class CursusLibrary
 {
     internal const string DefaultId = "default";
     internal const int NameLimit = 20;
+    /**
+        <summary>One saved named route with a revision used to associate campaign checkpoints with route changes.</summary>
+    */
     internal sealed class Entry
     {
         public Entry(string id, string name, string[] stops, bool loop, int revision)
@@ -32,6 +35,9 @@ internal sealed class CursusLibrary
         public int Revision { get; }
     }
 
+    /**
+        <summary>Versioned JSON container for the named route library.</summary>
+    */
     internal sealed class Document
     {
         public Document(int schema, Entry[] lists)

@@ -10,6 +10,9 @@ internal sealed partial class InterfacePreview
     private (string Market, MarketBrowse.Product Product, int Quantity, float Expires)? pendingDirectBuy;
     private BuySelector directBuy;
 
+    /**
+        <summary>Tracks the native market selector from opening through confirmation, cancellation or expiry.</summary>
+    */
     private sealed class BuySelector
     {
         internal string Market;

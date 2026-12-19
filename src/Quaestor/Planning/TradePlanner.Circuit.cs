@@ -14,6 +14,9 @@ internal static partial class TradePlanner
     private const int MaxMarketStacks = 2;
     private const int RotationAlternatives = 8;
 
+    /**
+        <summary>Managed snapshot of the itinerary, cargo, treasury, contracts and supply budget at the start of a calculation.</summary>
+    */
     internal sealed class CircuitInput
     {
         internal CircuitInput(IReadOnlyList<CargoLot> cargo, IReadOnlyList<Stop> stops, int freeSlots, int cash,
@@ -57,6 +60,9 @@ internal static partial class TradePlanner
     private readonly record struct PurchaseProbe(int Origin, string Market, string Destination, ResaleOption Option);
     private readonly record struct Shipment(int Destination, ResaleOption? Resale, int Units, MissionOffer? Mission,
         string PurchaseMarket = null);
+    /**
+        <summary>One projected operation and a link to the previous operation, shared by candidate continuations.</summary>
+    */
     private sealed class PlanStep
     {
         internal PlanStep(TradeRow row, PlanStep previous)
@@ -132,6 +138,9 @@ internal static partial class TradePlanner
     public static List<TradeRow> PlanCircuit(CircuitInput input, CancellationToken cancellation) =>
         PlanCircuit(input, cancellation, out _);
 
+    /**
+        <summary>Compares complete plans from the primary and slot-reuse searches, then validates and improves the selected continuation.</summary>
+    */
     internal static List<TradeRow> PlanCircuit(CircuitInput input, CancellationToken cancellation, out CircuitTiming timing)
     {
         var clock = Stopwatch.StartNew();
@@ -380,6 +389,9 @@ internal static partial class TradePlanner
         return best;
     }
 
+    /**
+        <summary>Expands candidate ledgers in itinerary order and prunes them at each decision to keep calculation time bounded.</summary>
+    */
     private static CircuitState SearchCircuit(CircuitInput input, CircuitState start, long mainSlots, bool provisionsCovered,
         ILookup<int, TradeRow> fixedRows, IReadOnlyList<TradeRow> mandatory, string[] originalGoods,
         Dictionary<string, SaleOutlet[]>[] bestRemainingSale, ResaleOption[][][] purchases,
@@ -489,6 +501,9 @@ internal static partial class TradePlanner
         return result;
     }
 
+    /**
+        <summary>Retains high estimated-value candidates plus alternatives with cash, spare capacity or access to later purchase opportunities.</summary>
+    */
     private static List<CircuitState> KeepBest(List<CircuitState> candidates, Dictionary<string, SaleOutlet[]> remainingPrices,
         IReadOnlyList<int> buyingStops, IReadOnlyList<PurchaseProbe> probes, IReadOnlyList<TradeRow> mandatory)
     {
@@ -726,6 +741,9 @@ internal static partial class TradePlanner
             yield return group;
     }
 
+    /**
+        <summary>Enumerates feasible purchase quantities and destinations within available cash, stock and cargo space.</summary>
+    */
     private static IEnumerable<CircuitState> PurchaseChoices(CircuitState state, IReadOnlyList<Stop> stops, int index,
         IReadOnlyList<ResaleOption> options, bool required, int? fixedUnits = null)
     {

@@ -13,6 +13,9 @@ internal sealed partial class InterfacePreview
     private (TradePlanner.TradeRow Row, string Name, float Expires)? pendingDirectSale;
     private SaleSelector directSale;
 
+    /**
+        <summary>Tracks the native cargo sale selector and the projected Tabula row until the action resolves.</summary>
+    */
     private sealed class SaleSelector
     {
         internal MarketUI Market;

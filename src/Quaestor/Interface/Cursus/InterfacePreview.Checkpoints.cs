@@ -14,6 +14,9 @@ namespace VagrusQuaestor;
 
 internal sealed partial class InterfacePreview
 {
+    /**
+        <summary>Captures route state while waiting for the game to finish writing its native save file.</summary>
+    */
     private sealed class PendingRouteSave
     {
         public string PreviousFingerprint;

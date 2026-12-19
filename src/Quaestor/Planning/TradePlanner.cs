@@ -23,6 +23,9 @@ internal static partial class TradePlanner
         IntPtr Instance, bool Projected = false);
     internal readonly record struct TradePurchase(MarketBrowse.Product Product, string ResaleMarket, long Profit, bool CanBuy,
         bool ForecastStock = false, int? CarryDays = null, long? RankedProfit = null, int ResaleStopIndex = -1);
+    /**
+        <summary>Projected trade or delivery row used by the planner, replay validation and the Tabula display.</summary>
+    */
     internal readonly record struct TradeRow(string GoodsId, string MarketId, int StopIndex, int Units, int StackSize, int Before,
         int PerUnit, int Age, int PricedMarkets, int Total, int? FreeMainSlots, long TotalCash = 0, Delivery? TurnIn = null,
         MissionAcceptance? Accept = null, SupplyPurchase? Buy = null, bool SupplyPrerequisite = false,
