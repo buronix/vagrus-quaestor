@@ -2,94 +2,157 @@
 
 ## Short description
 
-Build and save trade itineraries, compare resale opportunities, plan cargo purchases and sales, and keep faction deliveries and Journal objectives in view along your journey. Quaestor combines Cursus and Quaestorium with the game's own market and mission controls.
+Choose where your comitatus travels and get a trading plan for the journey. Quaestor recommends what to buy and where to sell, compares market prices, tracks cargo and faction deliveries, and groups Journal objectives along your route.
 
 ## Full description
 
-Manage your commerce across the Riven Realms with **Vagrus Quaestor**. Build a route through discovered settlements, evaluate trade opportunities along it, and track the available space on your comitatus.
+Make the most of each journey across the Riven Realms. Quaestor combines a saved itinerary with trade recommendations, market comparisons and mission information so you can plan your caravan's business between settlements.
 
-[Nexus Mods listing](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest)
+[Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest)
 
-**Cursus** is the route editor. Create and save named routes, reorder stops, use recurring loops, see estimated travel time and follow your campaign progress. Switch itineraries whenever your plans change.
+### How to use it
 
-![Choose a settlement to add to your itinerary](../assets/screenshots/cursus-choose-market.png)
+1. Open Cursus using the road icon and create an itinerary of the settlements you want to visit.
+2. Open Quaestorium using the abacus icon. Tabula turns your itinerary into a trade and delivery plan using your current cargo and treasury.
+3. Follow the recommendations you like using the game's native controls, or browse the other tabs for deals and missions.
+
+You remain in control of every trade and journey.
+
+### Cursus — your itinerary
+
+Build a route through discovered settlements and see estimated movement and travel days for each leg. Add or reorder stops, save named routes, switch or copy them and turn on Loop for recurring circuits. Cursus tracks your current position and restores your itinerary and progress alongside native saves.
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus.png" width="480" alt="A saved itinerary with your current position and the travel estimate for each leg">
+
+*A saved itinerary with your current position and the travel estimate for each leg.*
+
+<details>
+<summary>Adding and managing itineraries</summary>
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-choose-market.png" width="800" alt="Choose a settlement to add to your itinerary">
 
 *Choose a settlement to add to your itinerary.*
 
-![Switch between saved itineraries](../assets/screenshots/cursus-selector.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-selector.png" width="550" alt="Switch between saved itineraries">
 
 *Switch between saved itineraries.*
 
-![Save the current itinerary under a new name](../assets/screenshots/cursus-save-as.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-save-as.png" width="800" alt="Save the current itinerary under a new name">
 
 *Save the current itinerary under a new name.*
 
-![Select, copy or delete saved itineraries](../assets/screenshots/cursus-manage.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-manage.png" width="800" alt="Select, copy or delete saved itineraries">
 
 *Select, copy or delete saved itineraries.*
 
-**Tabula** recommends purchases, sales and faction deliveries along your route, with estimated costs and profits, projected cash and cargo capacity. It compares ways to reuse the same cargo space across successive markets and can profitably fill partial stacks already on board. Click Buy or Sell to open the game's native quantity selector with the recommended amount. Review the actual price, adjust the quantity, and confirm or cancel using the familiar game controls.
+</details>
 
-![Tabula combines trade recommendations, planned deliveries and projected cargo and cash balances](../assets/screenshots/tabula.png)
+### Quaestorium — Tabula
 
-*Tabula combines trade recommendations, planned deliveries and projected cargo and cash balances.*
+Tabula recommends what to buy, sell or deliver at each upcoming stop, including estimated costs, profits, cash balances and free cargo slots. It takes departure supplies and faction delivery deadlines into account.
 
-![Select a recommended sale in Tabula](../assets/screenshots/tabula-sell-action.png)
+How does it decide? Tabula starts with your cargo, available space, money and recorded market prices and stock. It compares different quantities, resale destinations and combinations of purchases and sales along your itinerary. Selling earlier for a little less may free a cargo slot that can earn money again further along the route. It can also leave room for a later opportunity or fill a partial stack without using another slot. It recommends a promising feasible plan based on estimated overall returns and cargo use. Older market observations carry some uncertainty, and actual prices and stock may change by the time you arrive.
+
+Click Buy or Sell at the current market to open the game's native quantity selector, prefilled with the recommended amount. Review the actual price, adjust the quantity, and confirm or cancel using the familiar controls. The plan updates as you make trades or change the itinerary.
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/tabula.png" width="800" alt="Tabula combines trade recommendations, planned deliveries and projected cash and cargo balances">
+
+*Tabula combines trade recommendations, planned deliveries and projected cash and cargo balances.*
+
+<details>
+<summary>Using the native quantity selector</summary>
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/tabula-sell-action.png" width="800" alt="Select a recommended sale in Tabula">
 
 *Select a recommended sale in Tabula.*
 
-![Adjust the quantity and confirm or cancel the sale using the native game selector](../assets/screenshots/native-sale-selector.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/native-sale-selector.png" width="480" alt="Adjust the quantity and confirm or cancel using the native game selector">
 
-*Adjust the quantity and confirm or cancel the sale using the native game selector.*
+*Adjust the quantity and confirm or cancel using the native game selector.*
 
-**Market** lists local goods and compares recorded resale prices across the route. Browse Best Deals, explore individual goods, view stock and price age, and filter by destination.
+</details>
 
-![Best Deals across the entire Cursus, ranked by estimated profit per cargo slot](../assets/screenshots/market-best-deals.png)
+### Market — find your own deals
 
-*Best Deals across the entire Cursus, ranked by estimated profit per cargo slot.*
+Compare local goods and current stock with recorded resale prices along your itinerary. Best Deals ranks offers by estimated profit per cargo slot. Select a good to compare prices, age, distance and margins, or filter by a specific destination. The native purchase selector is available when you choose to buy.
 
-![Compare recorded resale prices, margins and travel distances for Luxury Wine](../assets/screenshots/market-comparison.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/market-best-deals.png" width="800" alt="Best Deals across the entire Cursus">
+
+*Best Deals across the entire Cursus.*
+
+<details>
+<summary>Individual prices and destination filtering</summary>
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/market-comparison.png" width="800" alt="Compare recorded resale prices, margins and travel distances for Luxury Wine">
 
 *Compare recorded resale prices, margins and travel distances for Luxury Wine.*
 
-![Limit Best Deals to a specific destination, such as Crystal](../assets/screenshots/market-destination-filter.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/market-destination-filter.png" width="800" alt="Limit Best Deals to a specific destination, such as Crystal">
 
 *Limit Best Deals to a specific destination, such as Crystal.*
 
-**Faction Missions** organizes transport offers and accepted deliveries by destination, highlights deadline risks and cargo requirements, and lets you use the native faction mission actions and Resourcefulness refresh when available.
+</details>
 
-![Faction transport offers grouped by destination, with estimated arrival and deadline warnings](../assets/screenshots/faction-missions.png)
+### Faction Missions — transport contracts
 
-*Faction transport offers grouped by destination, with estimated arrival and deadline warnings.*
+Review transport offers and accepted deliveries in route order, with rewards, reputation, deadlines, cargo requirements and estimated arrival. Warnings highlight deadline risks. If the native Resourcefulness refresh is available, refresh the transport-offer board from Quaestorium.
 
-Accept recommended faction deliveries directly from Tabula or browse available offers in Faction Missions. The game's native confirmation prompts are preserved, including the contraband warning when a delivery involves contraband.
+Tabula can recommend contracts that fit your route and remaining cargo space. Accept them directly in Tabula or browse the available offers in Faction Missions. The game's own confirmation prompts are preserved, including the warning when a delivery involves contraband.
 
-![Accept a recommended faction delivery directly from Tabula](../assets/screenshots/tabula-faction-accept.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/faction-missions.png" width="800" alt="Faction transport offers grouped by destination">
+
+*Faction transport offers grouped by destination.*
+
+<details>
+<summary>Accepting faction deliveries and native warnings</summary>
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/tabula-faction-accept.png" width="800" alt="Accept a recommended faction delivery directly from Tabula">
 
 *Accept a recommended faction delivery directly from Tabula.*
 
-![The game's native contraband warning appears before accepting a delivery involving contraband](../assets/screenshots/native-contraband-warning.png)
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/native-contraband-warning.png" width="540" alt="Native contraband warning before accepting a delivery">
 
-*The game's native contraband warning appears before accepting a delivery involving contraband.*
+*Native contraband warning before accepting a delivery.*
 
-**Missions** groups active Journal objectives by the relevant settlements and links back to the original Journal.
+</details>
 
-![Journal objectives grouped by settlement, including destinations outside the current route](../assets/screenshots/missions.png)
+### Missions — Journal objectives
 
-*Journal objectives grouped by settlement, including destinations outside the current route.*
+Review active Journal objectives grouped by the relevant settlements, including destinations outside the route. Objectives spanning multiple settlements can appear at the locations they concern. Open the corresponding native Journal entry for details.
 
-**Optional [Dux integration](https://www.nexusmods.com/vagrustherivenrealms/mods/28)** sends the next Cursus destination to Dux 0.7.1 or later once on departure when enabled.
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png" width="800" alt="Journal objectives grouped by settlement">
+
+*Journal objectives grouped by settlement.*
+
+### Optional Dux integration
+
+With [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 or later installed, enable the optional integration in Options → Mods → Vagrus Quaestor using the [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
 
 ### Requirements and installation
 
-Install [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.38.1 or later, launch Vagrus once, close the game, and extract the release ZIP next to Vagrus.exe. Open the Cursus and Quaestorium HUD icons in a campaign. The optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5) provides the Dux integration setting. The supported build is Windows x64 with BepInEx 6 for Unity IL2CPP.
+- **Required:** [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.38.1 or later.
+- **Optional:** [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5) for in-game settings.
+- **Optional:** [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 or later for automatic departure routing when enabled.
 
-Trade estimates use observed historical prices and projected stock. Confirm the actual market offer on arrival. The mod stores route information in its own local data directory alongside independent native saves.
+1. Install Vagrus Mod Framework following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Quaestor.
+2. Launch Vagrus once with the framework installed, then close the game.
+3. Extract the Quaestor ZIP next to Vagrus.exe.
+4. Load a campaign and use the road and abacus HUD icons to open Cursus and Quaestorium.
+
+To uninstall, close the game and remove BepInEx/plugins/VagrusQuaestor/ and Mods/VagrusQuaestor/. Retain the local route data under BepInEx/quaestor/ if you want to use it again.
+
+On Linux or Steam Deck, use the Windows build through Proton with the framework's launch options. Quaestor has been tested on Windows. In-game Proton testing is pending.
 
 ### Source and release verification
 
-The ZIP contains matching C# source and build instructions. Each GitHub release contains the corresponding source tag and commit, SHA-256 checksums and VirusTotal reports for the ZIP and DLL.
+The package includes the matching C# source and .NET SDK pin. SOURCE.txt identifies the source tag and commit. Each GitHub release contains its source commit, ZIP and DLL SHA-256 checksums, and corresponding VirusTotal reports.
+
+If you encounter a problem, the [GitHub README](https://github.com/buronix/vagrus-quaestor#troubleshooting-and-diagnostics) explains how to collect optional local diagnostics and report it.
 
 ### Credits and license
 
-Thanks to Lost Pilgrims Studio, Krugmods, and the BepInEx, HarmonyX and Il2CppInterop contributors. Quaestor is released under [GPL-3.0](https://github.com/buronix/vagrus-quaestor/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-quaestor/blob/main/THIRD-PARTY-NOTICES.md). OpenAI Codex assisted with the C# implementation and listing text under the direction of buronix. Buronix tests the mod in-game and supplied the AI-assisted promotional artwork.
+Thanks to Lost Pilgrims Studio for Vagrus, [Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) for Vagrus Mod Framework and [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5), and the [BepInEx](https://github.com/BepInEx/BepInEx), [HarmonyX](https://github.com/BepInEx/HarmonyX) and [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) contributors.
+
+Quaestor is unofficial and licensed under the [GNU General Public License, version 3](https://github.com/buronix/vagrus-quaestor/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-quaestor/blob/main/THIRD-PARTY-NOTICES.md).
+
+**AI disclosure.** OpenAI Codex assisted with the C# implementation and listing text under buronix's direction. Buronix tests the mod in-game and supplied the AI-assisted promotional artwork.

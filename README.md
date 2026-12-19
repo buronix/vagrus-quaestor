@@ -2,22 +2,32 @@
 
 # Vagrus Quaestor
 
-A commerce and itinerary companion for **Vagrus – The Riven Realms**.
+Plan a trade route in **Vagrus – The Riven Realms** and get a personalised trading plan that recommends what to buy, where to sell, and which faction deliveries fit into your journey.
 
 [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest) · [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29)
 
-Plan a trade route, compare prices along the journey, and make the most of the cargo space on your comitatus. Quaestor brings together your itinerary, market information and faction deliveries in two campaign windows.
+## Getting started
+
+1. Open **Cursus** using the road icon and create an itinerary of the settlements you want to visit.
+2. Open **Quaestorium** using the abacus icon. Tabula turns that itinerary into a trade and delivery plan using your current cargo and treasury.
+3. Follow the recommendations you like using the game's own controls. Browse Market for other deals, Faction Missions for transport contracts and Missions for your Journal objectives.
+
+Quaestor uses your chosen itinerary and recalculates as your journey progresses. You remain in control of every trade and journey.
 
 ## Cursus — your itinerary
 
 Build a route through discovered settlements, add stops at the beginning, end or next position, reorder them and track your progress along the journey. Save multiple itineraries, switch between them, copy existing routes and turn on Loop for recurring trade circuits. Cursus estimates movement and travel days between stops and advances as you travel. Its route definitions and campaign progress persist alongside your native saves.
 
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus.png" width="480" alt="Cursus showing a saved route, current comitatus position and estimated travel days">
+
+*A saved itinerary with your current position and the travel estimate for each leg.*
+
+<details>
+<summary>Adding settlements, saving and managing itineraries</summary>
+
 ![Choose a settlement to add to your itinerary](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-choose-market.png)
 
 *Choose a settlement to add to your itinerary.*
-
-<details>
-<summary>Saving and managing itineraries</summary>
 
 ![Switch between saved itineraries](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-selector.png)
 
@@ -37,9 +47,9 @@ Build a route through discovered settlements, add stops at the beginning, end or
 
 ### Tabula
 
-See a suggested trade plan for the upcoming itinerary. Recommendations compare the markets along your route, available goods and cargo space, estimated costs and profits, delivery commitments and opportunities to use the same space again at later stops. The table shows projected cash, cargo changes and free slots. Departure supplies are included when the next leg requires them.
+Tabula shows what to buy, sell or deliver at each upcoming stop, with estimated costs, profits, cash balances and free cargo slots. It takes departure supplies and faction delivery deadlines into account.
 
-Tabula can also recommend topping up an existing partial stack when profitable, as shown by the single Ceruleus Crystal purchase below, which fills a stack without using another cargo slot.
+**How Tabula chooses a plan.** It starts with your cargo, available space, money and recorded market prices and stock. It compares different quantities, resale destinations and combinations of purchases and sales along the whole itinerary. A modest profit at an early market can be more worthwhile if the released cargo slot can earn again at later stops. Tabula also considers leaving room for a later opportunity or topping up a partial stack without using another slot. It recommends a promising feasible plan based on estimated overall returns and cargo use. Older market observations carry some uncertainty, and actual prices and stock may change by the time you arrive.
 
 Click Buy or Sell in Tabula at your current market to open the game's native quantity selector, prefilled with the recommended amount. Review the actual price, adjust the quantity, and confirm or cancel using the familiar game controls. The plan updates as you make trades or change the itinerary.
 
@@ -151,9 +161,32 @@ On Linux, use `bash scripts/build.sh <game directory>`. The ZIP is written to `d
 
 Each GitHub release includes its exact SHA-256 checksums, source commit and VirusTotal reports for the ZIP and DLL. The bundled `SOURCE.txt` identifies the corresponding source tag and commit.
 
-## Optional diagnostics
+## Troubleshooting and diagnostics
 
-Diagnostics are off by default. To help investigate a problem, enable the relevant flags in `BepInEx/config/local.vagrus.quaestor.cfg` with the game closed. `[Trace] Enabled = true` enables the optional commerce observations, and `TabulaTiming`, `TabulaSnapshot` and `MissionsSnapshot` enable their respective local reports. Restart Vagrus to apply changes. Trace files stay on the local installation and may contain campaign information.
+For a reproducible problem, note your current settlement, Cursus, what you expected and what happened. Enable only the relevant settings in the `[Trace]` section of `BepInEx/config/local.vagrus.quaestor.cfg` with the game closed, then restart Vagrus and reproduce the issue. All diagnostics are optional and off by default.
+
+| Setting | Evidence and output |
+| --- | --- |
+| `TabulaSnapshot = true` | `BepInEx/quaestor/tabula-last.json`, last computed plan and its inputs |
+| `TabulaTiming = true` | BepInEx log, calculation and display timings |
+| `MissionsSnapshot = true` | `BepInEx/quaestor/missions-last.json`, Journal objectives and matched locations |
+| `Enabled = true` | `BepInEx/quaestor/sessions/`, observations of market and campaign events |
+
+Report reproducible issues through [GitHub Issues](https://github.com/buronix/vagrus-quaestor/issues). Include the relevant log or snapshot if useful. These files stay local and may contain campaign information.
+
+## Project structure
+
+The C# plugin is built with .NET 6 against the game's local IL2CPP interop assemblies. The source is organised around the following responsibilities.
+
+| Location | Responsibility |
+| --- | --- |
+| [TradeDiagnostics.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/TradeDiagnostics.cs) and its partial files | BepInEx entry point, configuration and opt-in native observations |
+| [InterfacePreview.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/InterfacePreview.cs) and its partial files | Cursus and Quaestorium windows, game hooks and native actions |
+| [CursusLibrary.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/CursusLibrary.cs), [CursusProgress.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/CursusProgress.cs) and [RouteCheckpointStore.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/RouteCheckpointStore.cs) | Named itineraries, route progress and save association |
+| [MarketBrowse.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/MarketBrowse.cs) and [TradePlanner.Circuit.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/TradePlanner.Circuit.cs) | Market comparisons and itinerary planning on managed snapshots |
+| [SlotReuse](https://github.com/buronix/vagrus-quaestor/tree/main/src/Quaestor/Interface/SlotReuse) and other TradePlanner partial files | Alternative trade sequences, cargo reuse and replay validation |
+| [MissionObjectiveText.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/MissionObjectiveText.cs) | Journal objective text and location matching |
+| [Mods/VagrusQuaestor](https://github.com/buronix/vagrus-quaestor/tree/main/Mods/VagrusQuaestor) and [scripts](https://github.com/buronix/vagrus-quaestor/tree/main/scripts) | Mod Configuration Menu support, build, install and verification scripts |
 
 ## Credits and license
 
