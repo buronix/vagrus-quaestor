@@ -8,7 +8,7 @@ Build and save trade itineraries, compare resale opportunities, plan cargo purch
 
 Manage your commerce across the Riven Realms with **Vagrus Quaestor**. Build a route through discovered settlements, evaluate trade opportunities along it, and track the available space on your comitatus.
 
-[Nexus Mods listing](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Version 0.2.0 and release verification](https://github.com/buronix/vagrus-quaestor/releases/tag/v0.2.0)
+[Nexus Mods listing](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest)
 
 **Cursus** is the route editor. Create and save named routes, reorder stops, use recurring loops, see estimated travel time and follow your campaign progress. Switch itineraries whenever your plans change.
 
@@ -88,10 +88,7 @@ Trade estimates use observed historical prices and projected stock. Confirm the 
 
 ### Source and release verification
 
-The ZIP contains the matching C# source and build instructions. The GitHub release links the exact source tag/commit and publishes the ZIP and DLL SHA-256 checksums.
-
-- [vagrus-quaestor-0.2.0.zip — 0/67 detections](https://www.virustotal.com/gui/file/43c77eceda97afcdaf7219059b7ac611d27086e8d8b794a55233cc3fc94d708f)
-- [VagrusQuaestor.dll (0.2.0) — 0/69 detections](https://www.virustotal.com/gui/file/8a50b86f140c3a86245bcabdc9335bbd93e48b687020095ffde178f26408af0a)
+The ZIP contains matching C# source and build instructions. Each GitHub release contains the corresponding source tag and commit, SHA-256 checksums and VirusTotal reports for the ZIP and DLL.
 
 ### Credits and license
 

@@ -4,7 +4,7 @@
 
 A commerce and itinerary companion for **Vagrus – The Riven Realms**.
 
-[GitHub Releases](https://github.com/buronix/vagrus-quaestor/releases) · [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29) (listing awaiting publication)
+[Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest) · [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29)
 
 Plan a trade route, compare prices along the journey, and make the most of the cargo space on your comitatus. Quaestor brings together your itinerary, market information and faction deliveries in two campaign windows.
 
@@ -124,7 +124,7 @@ With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installe
 
 1. Install the framework following its instructions and launch Vagrus once to generate the interop assemblies.
 2. Close Vagrus.
-3. Download `vagrus-quaestor-<version>.zip` from [GitHub Releases](https://github.com/buronix/vagrus-quaestor/releases) and extract it next to `Vagrus.exe`.
+3. Download the latest release ZIP and extract it next to `Vagrus.exe`.
 4. Load a campaign and use the road and abacus icons on the HUD to open Cursus and Quaestorium.
 
 Alternatively, run `Install-Quaestor.ps1 -GamePath <game directory>` or `bash install-quaestor.sh <game directory>` from the extracted archive.
@@ -149,11 +149,7 @@ To build and package from the repository root or the bundled src directory, run:
 
 On Linux, use `bash scripts/build.sh <game directory>`. The ZIP is written to `dist/`.
 
-The public release notes contain the exact SHA-256 checksums of the ZIP and its embedded DLL. The included `SOURCE.txt` links to the source tag and commit. Verify the downloaded release against the matching report and checksum in its release notes.
-
-| Version | Release archive | VirusTotal |
-| --- | --- | --- |
-| 0.2.0 | `vagrus-quaestor-0.2.0.zip` | [ZIP: 0/67 detections](https://www.virustotal.com/gui/file/43c77eceda97afcdaf7219059b7ac611d27086e8d8b794a55233cc3fc94d708f) · [DLL: 0/69 detections](https://www.virustotal.com/gui/file/8a50b86f140c3a86245bcabdc9335bbd93e48b687020095ffde178f26408af0a) |
+Each GitHub release includes its exact SHA-256 checksums, source commit and VirusTotal reports for the ZIP and DLL. The bundled `SOURCE.txt` identifies the corresponding source tag and commit.
 
 ## Optional diagnostics
 
