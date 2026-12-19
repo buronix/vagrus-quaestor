@@ -153,7 +153,7 @@ The public release notes contain the exact SHA-256 checksums of the ZIP and its 
 
 | Version | Release archive | VirusTotal |
 | --- | --- | --- |
-| 0.2.0 | `vagrus-quaestor-0.2.0.zip` | Pending release verification |
+| 0.2.0 | `vagrus-quaestor-0.2.0.zip` | [ZIP: 0/67 detections](https://www.virustotal.com/gui/file/43c77eceda97afcdaf7219059b7ac611d27086e8d8b794a55233cc3fc94d708f) · [DLL: 0/69 detections](https://www.virustotal.com/gui/file/8a50b86f140c3a86245bcabdc9335bbd93e48b687020095ffde178f26408af0a) |
 
 ## Optional diagnostics
 

@@ -90,7 +90,8 @@ Trade estimates use observed historical prices and projected stock. Confirm the 
 
 The ZIP contains the matching C# source and build instructions. The GitHub release links the exact source tag/commit and publishes the ZIP and DLL SHA-256 checksums.
 
-**[VirusTotal report placeholders: exact public ZIP and DLL, to be replaced after verification.]**
+- [vagrus-quaestor-0.2.0.zip — 0/67 detections](https://www.virustotal.com/gui/file/43c77eceda97afcdaf7219059b7ac611d27086e8d8b794a55233cc3fc94d708f)
+- [VagrusQuaestor.dll (0.2.0) — 0/69 detections](https://www.virustotal.com/gui/file/8a50b86f140c3a86245bcabdc9335bbd93e48b687020095ffde178f26408af0a)
 
 ### Credits and license
 
