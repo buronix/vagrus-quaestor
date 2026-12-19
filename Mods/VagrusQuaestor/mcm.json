@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "name": "Vagrus Quaestor",
+  "version": "0.2.0",
+  "file": "settings.cfg",
+  "apply": "live",
+  "settings": [
+    {
+      "key": "DuxIntegration",
+      "type": "bool",
+      "label": "Dux integration",
+      "tooltip": "Set Dux to the next Cursus stop once when you leave a settlement.",
+      "default": false
+    }
+  ]
+}

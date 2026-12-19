@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+*.user
+*.log
+*.jsonl
+.local.env
+AGENTS.md
+HANDOFF.md
+settings.cfg
+*.previous

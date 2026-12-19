@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>VagrusQuaestor</AssemblyName>
+    <RootNamespace>VagrusQuaestor</RootNamespace>
+    <Version>0.2.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src/Quaestor</PathMap>
+    <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
+    <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>
+    <PackageStage>$(MSBuildProjectDirectory)/obj/quaestor-package/$(Version)/staging</PackageStage>
+    <PackageDir>$(RepoRoot)/dist</PackageDir>
+    <PackagePath>$(PackageDir)/vagrus-quaestor-$(Version).zip</PackagePath>
+    <SourceTag Condition="'$(SourceTag)' == ''">v$(Version)</SourceTag>
+  </PropertyGroup>
+  <ItemGroup>
+    <GameAssembly Include="$(VagrusGameDir)/BepInEx/core/0Harmony.dll;
+                           $(VagrusGameDir)/BepInEx/core/BepInEx.Core.dll;
+                           $(VagrusGameDir)/BepInEx/core/BepInEx.Unity.IL2CPP.dll;
+                           $(VagrusGameDir)/BepInEx/core/Il2CppInterop.Runtime.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Assembly-CSharp.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Il2Cppmscorlib.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.CoreModule.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.ImageConversionModule.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.InputLegacyModule.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.TextRenderingModule.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.UIModule.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.UI.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Unity.Addressables.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Unity.ResourceManager.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Unity.TextMeshPro.dll" />
+    <Reference Include="@(GameAssembly)" Private="false" />
+    <EmbeddedResource Include="Interface/Art/*.png" />
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(VagrusGameDir)' == ''" Text="Set VAGRUS_GAME_DIR to the local Vagrus installation." />
+    <Error Condition="!Exists('%(GameAssembly.Identity)')" Text="Missing %(GameAssembly.Identity). Launch Vagrus with BepInEx to generate the interop assemblies." />
+  </Target>
+  <Target Name="PackageMod" DependsOnTargets="Build">
+    <PropertyGroup>
+      <PluginDir>$(PackageStage)/BepInEx/plugins/VagrusQuaestor</PluginDir>
+      <SourceDir>$(PluginDir)/src</SourceDir>
+      <PackageDocsDir>$(RepoRoot)</PackageDocsDir>
+      <PackageRoot>$(RepoRoot)</PackageRoot>
+      <PackageDocsDir Condition="!Exists('$(RepoRoot)/README.md') And Exists('$(RepoRoot)/../SOURCE.txt')">$(RepoRoot)/..</PackageDocsDir>
+      <PackageRoot Condition="!Exists('$(RepoRoot)/Mods/VagrusQuaestor/mcm.json') And Exists('$(RepoRoot)/../SOURCE.txt')">$(RepoRoot)/../../../..</PackageRoot>
+      <InstallerDir Condition="Exists('$(RepoRoot)/scripts/Install-Quaestor.ps1')">$(RepoRoot)/scripts</InstallerDir>
+      <InstallerDir Condition="'$(InstallerDir)' == ''">$(PackageRoot)</InstallerDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackageDocs Include="$(PackageDocsDir)/README.md;$(PackageDocsDir)/CHANGELOG.md;$(PackageDocsDir)/LICENSE;$(PackageDocsDir)/THIRD-PARTY-NOTICES.md" />
+      <InstallScripts Include="$(InstallerDir)/Install-Quaestor.ps1;$(InstallerDir)/install-quaestor.sh" />
+      <BuildScripts Include="$(RepoRoot)/scripts/Build.ps1;$(RepoRoot)/scripts/build.sh" />
+      <MenuFiles Include="$(PackageRoot)/Mods/VagrusQuaestor/mcm.json;$(PackageRoot)/Mods/VagrusQuaestor/mod.lua" />
+      <PluginSource Include="$(MSBuildProjectDirectory)/**/*.cs"
+                    Exclude="$(MSBuildProjectDirectory)/obj/**/*;$(MSBuildProjectDirectory)/bin/**/*" />
+      <PluginArt Include="$(MSBuildProjectDirectory)/Interface/Art/*.png" />
+      <SourceInfo Include="Vagrus Quaestor $(Version)" />
+      <SourceInfo Include="Source tag: https://github.com/buronix/vagrus-quaestor/tree/$(SourceTag)" />
+      <SourceInfo Include="Source commit: https://github.com/buronix/vagrus-quaestor/commit/$(SourceRevisionId)"
+                  Condition="'$(SourceRevisionId)' != ''" />
+      <SourceInfo Include="SDK: see src/global.json" />
+      <SourceInfo Include="Build instructions: README.md (Build and verification)" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackageStage)" />
+    <MakeDir Directories="$(PluginDir);$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath);@(PackageDocs)" DestinationFolder="$(PluginDir)" />
+    <Copy SourceFiles="@(InstallScripts)" DestinationFolder="$(PackageStage)" />
+    <Copy SourceFiles="$(RepoRoot)/global.json" DestinationFolder="$(SourceDir)" />
+    <Copy SourceFiles="@(BuildScripts)" DestinationFolder="$(SourceDir)/scripts" />
+    <Copy SourceFiles="$(MSBuildProjectFullPath)" DestinationFolder="$(SourceDir)/src/Quaestor" />
+    <Copy SourceFiles="@(PluginSource)" DestinationFiles="@(PluginSource->'$(SourceDir)/src/Quaestor/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(PluginArt)" DestinationFolder="$(SourceDir)/src/Quaestor/Interface/Art" />
+    <Copy SourceFiles="@(MenuFiles)" DestinationFolder="$(PackageStage)/Mods/VagrusQuaestor" />
+    <WriteLinesToFile File="$(PluginDir)/SOURCE.txt" Lines="@(SourceInfo)" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackagePath)" Overwrite="true" />
+    <Message Text="ZIP: $(PackagePath)" Importance="high" />
+  </Target>
+</Project>
