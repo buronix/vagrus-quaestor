@@ -53,8 +53,23 @@ function Invoke-VirusTotalRequest {
         $request.Form = @{ file = $File }
     }
     $body = Invoke-RestMethod @request
+    # Some file reports contain empty JSON property names and arrive as raw text.
+    if ($body -is [string] -and $body.TrimStart().StartsWith('{')) {
+        $body = ConvertFrom-Json -InputObject $body -AsHashtable
+    }
     if ($statusCode -eq 429) { throw 'VirusTotal rate limit reached. Retry after the quota resets.' }
     [pscustomobject] @{ StatusCode = $statusCode; Body = $body }
+}
+
+function Get-ReportProperties {
+    param($Report)
+    if ($Report -is [Collections.IDictionary]) {
+        foreach ($name in $Report.Keys) {
+            [pscustomobject]@{ Name = $name; Value = $Report[$name] }
+        }
+        return
+    }
+    $Report.PSObject.Properties
 }
 
 function Submit-VirusTotalArtifact {
@@ -183,7 +198,7 @@ foreach ($artifact in $artifacts) {
                     $result.EngineCounts = $counts
                     if ($counts.malicious -gt 0 -or $counts.suspicious -gt 0) {
                         $result.Status = 'Detections'
-                        $result.Detections = @($attributes.last_analysis_results.PSObject.Properties |
+                        $result.Detections = @((Get-ReportProperties $attributes.last_analysis_results) |
                             Where-Object { $_.Value.category -in 'malicious', 'suspicious' } |
                             ForEach-Object { "$($_.Name): $($_.Value.result)" })
                     }
@@ -210,7 +225,7 @@ foreach ($artifact in $artifacts) {
                 if ($EvidenceDirectory) {
                     $response.Body | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath (Join-Path $EvidenceDirectory "$hash-$section-$page.json") -Encoding utf8
                 }
-                if ($response.StatusCode -ne 200 -or !$response.Body.PSObject.Properties['data']) {
+                if ($response.StatusCode -ne 200 -or !((($response.Body -is [Collections.IDictionary]) -and $response.Body.Contains('data')) -or $response.Body.PSObject.Properties['data'])) {
                     $result.UnavailableSections += "$section (page $page)"
                     break
                 }
@@ -236,6 +251,9 @@ foreach ($artifact in $artifacts) {
                             Sandbox = $_.attributes.sandbox_name
                             Sigma = $_.attributes.sigma_analysis_results
                             Verdicts = $_.attributes.verdicts
+                            Signatures = $_.attributes.signature_matches
+                            Mitre = $_.attributes.mitre_attack_techniques
+                            Mbc = $_.attributes.mbc
                             Processes = $_.attributes.processes_created
                             Commands = $_.attributes.command_executions
                             FilesDropped = $_.attributes.files_dropped
@@ -253,9 +271,13 @@ foreach ($artifact in $artifacts) {
             }
         }
         $behaviourSigma = @($result.BehaviourReports | ForEach-Object { $_.Sigma } | Where-Object { $_ })
-        $sandboxAlerts = @($result.SandboxVerdicts.PSObject.Properties | Where-Object { $_.Value.category -in 'malicious','suspicious' })
+        $sandboxAlerts = @((Get-ReportProperties $result.SandboxVerdicts) | Where-Object { $_.Value.category -in 'malicious','suspicious' })
         if ($result.SigmaRules.Count -or $behaviourSigma.Count -or $result.CrowdsourcedYara.Count -or
             $result.CrowdsourcedIds.Count -or $sandboxAlerts.Count -or $result.UnavailableSections.Count) {
+            if ($result.Status -ne 'Detections') { $result.Status = 'ReviewRequired' }
+        }
+        if ($result.EngineCounts.failure -gt 0 -or $result.EngineCounts.timeout -gt 0 -or
+            $result.EngineCounts.'confirmed-timeout' -gt 0) {
             if ($result.Status -ne 'Detections') { $result.Status = 'ReviewRequired' }
         }
         $reviewRequired = $reviewRequired -or $result.Status -ne 'NoDetectionsReported'

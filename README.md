@@ -126,7 +126,7 @@ See active Journal objectives grouped by the relevant settlements on your itiner
 
 ## Optional Dux integration
 
-With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installed (requires the upcoming Dux 0.7.1 release), enable Dux integration in **Options → Mods → Vagrus Quaestor** using the optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
+With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installed, enable Dux integration in **Options → Mods → Vagrus Quaestor** using the optional [Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
 
 ## Requirements and installation
 
