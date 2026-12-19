@@ -13,6 +13,9 @@ internal sealed partial class InterfacePreview
     private bool pointerCaptured;
     private bool blockMapPointer;
 
+    /**
+        <summary>Installs input ownership hooks to keep pointer and modal events from reaching the map under Quaestorium.</summary>
+    */
     private void InstallInputGuards(Harmony harmony)
     {
         PatchInput(harmony, typeof(Map), "CameraZoomByWheel", nameof(BeforeMapPointer));
@@ -92,6 +95,9 @@ internal sealed partial class InterfacePreview
         return false;
     }
 
+    /**
+        <summary>Determines whether the pointer lies over an active mod window or interaction surface.</summary>
+    */
     private bool BlockMapPointer()
     {
         if (root == null || !root.gameObject.activeInHierarchy) return false;
@@ -112,6 +118,9 @@ internal sealed partial class InterfacePreview
         return blockMapPointer;
     }
 
+    /**
+        <summary>Closes the active mod dialog before native Escape handling when the mod owns the current interaction.</summary>
+    */
     private static bool BeforeEscape(ref bool __result)
     {
         var preview = active;

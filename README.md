@@ -186,12 +186,12 @@ The C# plugin is built with .NET 6 against the game's local IL2CPP interop assem
 
 | Location | Responsibility |
 | --- | --- |
-| [TradeDiagnostics.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/TradeDiagnostics.cs) and its partial files | BepInEx entry point, configuration and opt-in native observations |
+| [TradeDiagnostics.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Diagnostics/TradeDiagnostics.cs) and its partial files | BepInEx entry point, configuration and opt-in native observations |
 | [InterfacePreview.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/InterfacePreview.cs) and its partial files | Cursus and Quaestorium windows, game hooks and native actions |
-| [CursusLibrary.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/CursusLibrary.cs), [CursusProgress.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/CursusProgress.cs) and [RouteCheckpointStore.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/RouteCheckpointStore.cs) | Named itineraries, route progress and save association |
-| [MarketBrowse.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/MarketBrowse.cs) and [TradePlanner.Circuit.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/TradePlanner.Circuit.cs) | Market comparisons and itinerary planning on managed snapshots |
-| [SlotReuse](https://github.com/buronix/vagrus-quaestor/tree/main/src/Quaestor/Interface/SlotReuse) and other TradePlanner partial files | Alternative trade sequences, cargo reuse and replay validation |
-| [MissionObjectiveText.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/MissionObjectiveText.cs) | Journal objective text and location matching |
+| [CursusLibrary.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Cursus/CursusLibrary.cs), [CursusProgress.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Cursus/CursusProgress.cs) and [RouteCheckpointStore.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Cursus/RouteCheckpointStore.cs) | Named itineraries, route progress and save association |
+| [MarketBrowse.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Planning/MarketBrowse.cs) and [TradePlanner.Circuit.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Planning/TradePlanner.Circuit.cs) | Market comparisons and itinerary planning on managed snapshots |
+| [SlotReuse](https://github.com/buronix/vagrus-quaestor/tree/main/src/Quaestor/Planning/SlotReuse) and other TradePlanner partial files | Alternative trade sequences, cargo reuse and replay validation |
+| [MissionObjectiveText.cs](https://github.com/buronix/vagrus-quaestor/blob/main/src/Quaestor/Interface/Missions/MissionObjectiveText.cs) | Journal objective text and location matching |
 | [Mods/VagrusQuaestor](https://github.com/buronix/vagrus-quaestor/tree/main/Mods/VagrusQuaestor) and [scripts](https://github.com/buronix/vagrus-quaestor/tree/main/scripts) | Mod Configuration Menu support, build, install and verification scripts |
 
 ## Credits and license

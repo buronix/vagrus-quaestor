@@ -45,6 +45,9 @@ internal sealed partial class InterfacePreview
         task != null && task.faction != null && task.IsTradeTask() &&
         task.status is TaskStatus.Assigned or TaskStatus.PrepReady or TaskStatus.Ready;
 
+    /**
+        <summary>Changes the active trade page only when the required market or faction board is usable.</summary>
+    */
     private void SelectTradeTab(TradeTab tab)
     {
         if (TradeRefreshInProgress || tab == tradeTab ||
@@ -77,6 +80,9 @@ internal sealed partial class InterfacePreview
         SetVisible(missionsPage, tab == TradeTab.Missions);
     }
 
+    /**
+        <summary>Updates tab visibility and availability from the currently observed campaign state.</summary>
+    */
     private void RefreshTradeTabs()
     {
         bool market = CanBrowseMarket();

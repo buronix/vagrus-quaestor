@@ -8,6 +8,9 @@ internal sealed partial class InterfacePreview
 {
     private Action<Tooltip> hideNativeTooltip;
 
+    /**
+        <summary>Suppresses native tooltips only while the mod owns the pointer interaction.</summary>
+    */
     private void InstallTooltipGuard(Harmony harmony)
     {
         try
@@ -45,6 +48,9 @@ internal sealed partial class InterfacePreview
         }
     }
 
+    /**
+        <summary>Checks the active overlay and tooltip hit areas without modifying the game's tooltip state.</summary>
+    */
     private bool OwnsTooltipPointer()
     {
         if (RouteLibraryModal && root != null && root.gameObject.activeInHierarchy) return true;

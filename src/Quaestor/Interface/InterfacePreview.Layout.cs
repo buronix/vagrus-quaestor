@@ -21,6 +21,9 @@ internal sealed partial class InterfacePreview
         return rect;
     }
 
+    /**
+        <summary>Positions a rect within its parent using normalized anchors and optional pixel offsets.</summary>
+    */
     private static void Place(RectTransform rect, float left, float bottom, float right, float top,
         float xMin = 0, float yMin = 0, float xMax = 0, float yMax = 0)
     {
@@ -96,6 +99,9 @@ internal sealed partial class InterfacePreview
         FillLabel(button, "×");
     }
 
+    /**
+        <summary>Builds the paper background using the game's available interface textures and a fallback fill.</summary>
+    */
     private RectTransform Parchment(RectTransform parent)
     {
         var paper = Surface(parent, "Panel surface", Color.clear);
@@ -141,6 +147,9 @@ internal sealed partial class InterfacePreview
         StackCellContents(cell, color, faction, pieces);
     }
 
+    /**
+        <summary>Draws the goods or faction indicators and quantity in the allotted cell width.</summary>
+    */
     private void StackCellContents(RectTransform cell, Color color, Faction faction, string[] pieces, string compact = null)
     {
         TMP_Text firstLabel = null;

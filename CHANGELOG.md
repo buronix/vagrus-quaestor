@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Organise the C# source around itinerary state, commerce planning, interface features and optional diagnostics.
+- Document game integration, planner and persistence contracts, and use descriptive diagnostic callback parameters.
+- Distribute a manual-install archive containing the plugin, native menu payload, matching source and shared documentation. Keep build and installation scripts in the source repository.
+- Expand the player guide with drag-and-drop itinerary editing, existing campaign compatibility and diagnostics.
+
 ## 0.2.0
 
 - First public release of Vagrus Quaestor.

@@ -14,6 +14,9 @@ namespace VagrusQuaestor;
 /**
     <summary>Owns the Cursus editor and Quaestorium overlay independently of trade tracing.</summary>
 */
+/**
+    <summary>Owns the campaign interface and coordinates native game interactions with managed itinerary and trade data.</summary>
+*/
 internal sealed partial class InterfacePreview
 {
     private static readonly Color Ink = new(.19f, .14f, .10f);
@@ -58,6 +61,9 @@ internal sealed partial class InterfacePreview
         route = new TradeItinerary(ComitatusMarker);
     }
 
+    /**
+        <summary>Creates the campaign overlay controller and installs its native update and input hooks.</summary>
+    */
     public static void Install(Harmony harmony, ManualLogSource log, bool traceTabulaSnapshot, bool traceMissionsSnapshot,
         bool traceTabulaTiming)
     {
@@ -90,6 +96,9 @@ internal sealed partial class InterfacePreview
         }
     }
 
+    /**
+        <summary>Updates the active campaign overlay, respecting native modal ownership and the game-thread lifecycle.</summary>
+    */
     private void Update(Caravan current)
     {
         caravan = current;
@@ -179,6 +188,9 @@ internal sealed partial class InterfacePreview
         current.IsOpenCampUI() || current.IsOpenCrewCombatUI() || current.IsOpenHeroSelectUI() ||
         current.IsOpenMarketQtyUI() || current.IsOpenMessageBoxUI() || Caravan.game?.eventUIIsON == true;
 
+    /**
+        <summary>Creates the shared campaign canvas and the Cursus and Quaestorium launchers.</summary>
+    */
     private void Build()
     {
         routeRows.Clear();
