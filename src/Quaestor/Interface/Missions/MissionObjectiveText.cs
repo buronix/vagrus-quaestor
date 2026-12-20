@@ -16,7 +16,7 @@ internal sealed class MissionObjectiveText
     private static readonly Regex Whitespace = new(@"\s+");
     private const RegexOptions IgnoreCase = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
     private const string Travel = @"return to|travel to|go to|head to|report to|visit|reach|(?:vuelve|regresa|viaja|ve|dirígete|llega) (?:a|al)|visita";
-    private const string Action = @"consult(?: with)?|look for|search for|seek out|find|talk to|speak (?:with|to)|meet(?: with)?|convince|ask|recruit|hire|enlist|acquire|obtain|get|deliver|bring|buy|contact|attend|pick up|warn|investigate|explore|consulta(?: con)?|busca|encuentra|habla con|reúnete con|convence|pregunta a|consigue|recluta|contrata|adquiere|obtén|entrega|lleva|compra|contacta con|acude a|recoge|avisa|advierte|investiga|explora";
+    private const string Action = @"consult(?: with)?|look for|search for|seek out|find|talk to|speak (?:with|to)|meet(?: with)?|convince|ask|recruit|hire|enlist|acquire|obtain|get|deliver|bring|take|escort|perform|carry out|complete|buy|contact|attend|pick up|warn|investigate|explore|consulta(?: con)?|busca|encuentra|habla con|reúnete con|convence|pregunta a|consigue|recluta|contrata|adquiere|obtén|entrega|lleva|escolta|realiza|efectúa|completa|compra|contacta con|acude a|recoge|avisa|advierte|investiga|explora";
     private static readonly Regex Instruction = new(
         @"(?:^|[.!?;\n]\s*|(?:,\s*|\s+)(?:and(?: then)?|then|y(?: luego)?|luego)\s+)" +
         @"(?:(?:you must|you should|you need to|debes|then|luego)\s+)?" +
@@ -26,17 +26,17 @@ internal sealed class MissionObjectiveText
     private static readonly Regex PriorityNote = new(
         @"\G\s*/(?<note>(?:This has to be done before|Esto debe hacerse antes de)\s+[^/\r\n]+)/", IgnoreCase);
     private static readonly Regex TravelVerb = new(@"^(?:" + Travel + @")$", IgnoreCase);
-    private static readonly Regex PlaceLink = new(@"\b(?<link>in|at|to|en|a|al|of|de|del)\s+", IgnoreCase);
+    private static readonly Regex PlaceLink = new(@"\b(?<link>in|at|to|among|within|en|a|al|entre|of|de|del)\s+", IgnoreCase);
     private static readonly Regex Nearby = new(
         @"\b(?:(?:north|south|east|west|northeast|northwest|southeast|southwest|outside) of|near|cerca de|(?:norte|sur|este|oeste|noreste|noroeste|sureste|suroeste) de|(?:alrededores|afueras) de)\s*$",
         IgnoreCase);
     private static readonly Regex Article = new(@"^(?:the|la|las|los|el)\s+", RegexOptions.IgnoreCase);
     private static readonly Regex Continuation = new(@"^(?:,\s*(?:(?:and|or|y|o)\s+)?|\s+(?:and|or|y|o)\s+)", RegexOptions.IgnoreCase);
-    private readonly (string Name, string Id)[] settlements;
+    private readonly (string Name, string Id)[] places;
 
     internal MissionObjectiveText(IEnumerable<(string Name, string Id)> names)
     {
-        settlements = names.Select(item => (Name: Clean(item.Name), item.Id))
+        places = names.Select(item => (Name: Clean(item.Name), item.Id))
             .Where(item => item.Name.Length > 0)
             .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
             .Select(group => (Name: group.Key, Id: group.Select(item => item.Id).Distinct().Count() == 1
@@ -49,7 +49,7 @@ internal sealed class MissionObjectiveText
     internal readonly record struct InstructionLocation(string Destination, string Detail);
 
     /**
-        <summary>Splits visible objective text into instructions and resolves explicitly named settlement destinations without guessing ambiguous names.</summary>
+        <summary>Splits visible objective text into instructions and resolves explicitly named locations without guessing ambiguous names.</summary>
     */
     internal IReadOnlyList<InstructionLocation> Locations(string description)
     {
@@ -118,13 +118,13 @@ internal sealed class MissionObjectiveText
         .Where(result => result.Destination != null).Select(result => result.Destination).Distinct().ToArray();
 
     /**
-        <summary>Identifies known settlement names within the instruction while enforcing word boundaries.</summary>
+        <summary>Identifies known location names within the instruction while enforcing word boundaries.</summary>
     */
     private void ReadPlaces(string text, List<string> known)
     {
         while (text.Length > 0)
         {
-            var match = MatchSettlement(text);
+            var match = MatchPlace(text);
             if (match.Id == null) break;
             if (!known.Contains(match.Id)) known.Add(match.Id);
             var next = Continuation.Match(text[match.Name.Length..]);
@@ -133,10 +133,10 @@ internal sealed class MissionObjectiveText
         }
     }
 
-    private (string Name, string Id) MatchSettlement(string text)
+    private (string Name, string Id) MatchPlace(string text)
     {
         var article = Article.Match(text);
-        foreach (var place in settlements)
+        foreach (var place in places)
         {
             if (MatchesName(text, place.Name)) return place;
             if (article.Success && MatchesName(text[article.Length..], place.Name))

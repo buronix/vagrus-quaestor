@@ -539,11 +539,7 @@ internal sealed partial class InterfacePreview
             var catalogGood = Goods.FindByName(name);
             var loader = catalogGood != null && catalogGood.GetID() == id
                 ? catalogGood.IconLoader : (ware ?? Goods.FindByUID(id))?.IconLoader;
-            if (loader == null) return;
-            // A cached placeholder can exist before the native addressable icon is ready.
-            void ShowSprite(Sprite sprite) => DrawInlineSprite(icon, sprite, size);
-            if (loader.IsLoaded) ShowSprite(loader.CachedAsset);
-            if (!icon.enabled) loader.GetAssetAsync((Il2CppSystem.Action<Sprite>)ShowSprite);
+            LoadCampaignIcon(loader?.AssetKey, icon, size);
         }
         catch (Exception error) { ReportInterfaceReadError($"icon {id}", error); }
     }

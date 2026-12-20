@@ -19,7 +19,7 @@ namespace VagrusQuaestor;
 /**
     <summary>Loads Quaestor's campaign interface and optional local trade diagnostics.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Quaestor", "0.3.0")]
+[BepInPlugin(PluginId, "Vagrus Quaestor", "0.4.0")]
 public sealed partial class TradeDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.

@@ -171,13 +171,13 @@ internal static partial class TradePlanner
                 mandatory, originalGoods, bestRemainingSale, purchases, probes, deferLocalBuys, earlierResale, firstStop,
                 cancellation);
 
-        CircuitState ReplayPrefix(int throughStop, ILookup<int, TradeRow> schedule)
+        CircuitState ReplayPrefix(int throughStop, ILookup<int, TradeRow> schedule, bool exactSales = false)
         {
             var replay = start.Copy();
             for (int index = 0; index <= throughStop; index++)
             {
                 cancellation.ThrowIfCancellationRequested();
-                replay = ReplayStop(input, replay, index, schedule[index], fixedRows[index], purchases[index], mainSlots);
+                replay = ReplayStop(input, replay, index, schedule[index], fixedRows[index], purchases[index], mainSlots, exactSales);
                 if (replay == null) return null;
             }
             return replay;
@@ -268,7 +268,7 @@ internal static partial class TradePlanner
             Search(prefix: prefix.Copy(), firstStop: firstStop);
         try
         {
-            waiting = CompareGroupedWaiting(incumbent, input, mainSlots, ReplayPrefix, SearchContinuation, cancellation);
+            waiting = CompareGroupedWaiting(incumbent, input, mainSlots, (stop, schedule) => ReplayPrefix(stop, schedule), SearchContinuation, cancellation);
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
@@ -280,7 +280,7 @@ internal static partial class TradePlanner
         CircuitState reviewed = null;
         try
         {
-            reviewed = ReviewWinningPlan(incumbent, waiting, input, mainSlots, ReplayPrefix, SearchContinuation,
+            reviewed = ReviewWinningPlan(incumbent, waiting, input, mainSlots, (stop, schedule) => ReplayPrefix(stop, schedule), SearchContinuation,
                 cancellation);
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
@@ -291,17 +291,20 @@ internal static partial class TradePlanner
         CircuitState reused = null;
         try
         {
-            reused = CompareCarriedCargoReuse(incumbent, reviewed ?? waiting, input, mainSlots, ReplayPrefix, cancellation);
+            reused = CompareCarriedCargoReuse(incumbent, reviewed ?? waiting, input, mainSlots, (stop, schedule) => ReplayPrefix(stop, schedule), cancellation);
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
             alternativeError ??= error;
         }
+        if (reused != null) incumbent = ReadPlanRows(reused);
+        incumbent = ConsolidateSameVisitTrades(incumbent, input, mainSlots,
+            schedule => ReplayPrefix(stops.Count - 1, schedule, exactSales: true), cancellation);
         timing = new CircuitTiming(primarySearchMs, slotReuseSearchMs, replayMs, selectedSlotReuse,
-            (reused?.RankedCash ?? EndingRankedCash(incumbent, input.Cash)) - adjustedCash,
-            occupied - (reused?.SlotMovement ?? OccupiedSlotMovement(incumbent, input, mainSlots)),
+            EndingRankedCash(incumbent, input.Cash) - adjustedCash,
+            occupied - OccupiedSlotMovement(incumbent, input, mainSlots),
             alternativeError, waitingMs, waiting != null, clock.Elapsed.TotalMilliseconds, reviewed != null, reused != null);
-        return reused == null ? incumbent : ReadPlanRows(reused);
+        return incumbent;
     }
 
     /**
@@ -664,14 +667,15 @@ internal static partial class TradePlanner
     }
 
     private static IEnumerable<CircuitState> SaleChoices(CircuitState state, Stop stop, int index, string good, Price quote,
-        decimal rankedUnitPrice)
+        decimal rankedUnitPrice, int? fixedUnits = null)
     {
         yield return state;
         if (!state.Cargo.TryGetValue(good, out var balance) || balance.Stack <= 0) yield break;
         var key = (stop.MarketId, good);
         int used = state.Sold.GetValueOrDefault(key);
         int maximum = (int)Math.Min(state.Saleable.GetValueOrDefault(good), MaxMarketStacks * (long)balance.Stack - used);
-        foreach (int units in LotSizes(maximum, balance.Stack))
+        if (fixedUnits is int exact && (exact <= 0 || exact > maximum)) yield break;
+        foreach (int units in fixedUnits is int quantity ? new[] { quantity } : LotSizes(maximum, balance.Stack))
         {
             long proceeds = (long)units * quote.PerUnit;
             if (proceeds > int.MaxValue) continue;

@@ -97,6 +97,8 @@ Compare local goods and current stock with recorded resale prices along your iti
 
 Review transport offers and accepted deliveries in route order, with rewards, reputation, deadlines, cargo requirements and estimated arrival. Warnings highlight deadline risks. If the native Resourcefulness refresh is available, refresh the transport-offer board from Quaestorium.
 
+At the destination settlement, use Turn In on an eligible accepted contract or Turn In all to complete a feasible combination. Quaestor prioritizes total faction reputation and rechecks the remaining requirements after each native delivery.
+
 Tabula can recommend contracts that fit your route and remaining cargo space. Accept them directly in Tabula or browse the available offers in Faction Missions. The game's own confirmation prompts are preserved, including the warning when a delivery involves contraband.
 
 <img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/faction-missions.png" width="800" alt="Faction transport offers grouped by destination">
@@ -118,7 +120,7 @@ Tabula can recommend contracts that fit your route and remaining cargo space. Ac
 
 ### Missions — Journal objectives
 
-Review active Journal objectives grouped by the relevant settlements, including destinations outside the route. Objectives spanning multiple settlements can appear at the locations they concern. Open the corresponding native Journal entry for details.
+Review active Journal objectives grouped by settlements and discovered points of interest such as towers, ruins and forts, including destinations outside the route. Objectives spanning multiple locations can appear at the places they concern. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
 
 <img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png" width="800" alt="Journal objectives grouped by settlement">
 
@@ -151,7 +153,7 @@ If you encounter a problem, the [GitHub README](https://github.com/buronix/vagru
 
 ### Credits and license
 
-Thanks to Lost Pilgrims Studio for Vagrus, [Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) for Vagrus Mod Framework and [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5), and the [BepInEx](https://github.com/BepInEx/BepInEx), [HarmonyX](https://github.com/BepInEx/HarmonyX) and [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) contributors.
+Thanks to Lost Pilgrims Studio for Vagrus, Krugmods for [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) and [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5), and the [BepInEx](https://github.com/BepInEx/BepInEx), [HarmonyX](https://github.com/BepInEx/HarmonyX) and [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) contributors.
 
 Quaestor is unofficial and licensed under the [GNU General Public License, version 3](https://github.com/buronix/vagrus-quaestor/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-quaestor/blob/main/THIRD-PARTY-NOTICES.md).
 

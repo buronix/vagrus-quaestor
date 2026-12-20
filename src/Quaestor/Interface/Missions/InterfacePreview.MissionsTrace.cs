@@ -58,9 +58,13 @@ internal sealed partial class InterfacePreview
                 Node = caravan.curNode?.GetUID(),
                 Cursus = route.UpcomingStopIndices(routeLoop).Select(i => route[i]).ToArray(),
                 Entries = entries.Values.OrderBy(entry => entry.Id, StringComparer.Ordinal).ToArray(),
+                PointsOfInterest = missionPointsOfInterest.OrderBy(place => place.Key, StringComparer.Ordinal)
+                    .Select(place => new { Id = place.Key, Name = place.Value }).ToArray(),
                 Places = sites.OrderBy(site => site.Objective.JournalId, StringComparer.Ordinal)
-                    .ThenBy(site => site.Market, StringComparer.Ordinal).ThenBy(site => site.Region, StringComparer.Ordinal)
-                    .Select(site => new { Id = site.Objective.JournalId, site.Market, site.Region, site.Chapter, site.Detail }).ToArray()
+                    .ThenBy(site => site.Location, StringComparer.Ordinal).ThenBy(site => site.Region, StringComparer.Ordinal)
+                    .Select(site => new { Id = site.Objective.JournalId, Market = site.Location, site.Location,
+                        PointOfInterest = site.Location != null && missionPointsOfInterest.ContainsKey(site.Location),
+                        site.Region, site.Chapter, site.Detail }).ToArray()
             };
             string json = JsonSerializer.Serialize(snapshot);
             string directory = Path.Combine(Paths.BepInExRootPath, "quaestor");

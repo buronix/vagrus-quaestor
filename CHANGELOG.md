@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Group Journal objectives by discovered named points of interest, including towers, ruins, forts and other map locations outside Cursus.
+- Recognize more objective wording, including escorting and performing an action at a location, and show objectives outside Cursus under their resolved locations.
+- Add **Turn In** and **Turn In all** to Faction Missions for accepted contracts at the destination settlement. Batch delivery selects a feasible combination that maximizes total faction reputation and rechecks eligibility and remaining cargo after each native delivery.
+- Consolidate opposing purchases and sales of the same product during a single visit in Tabula when retaining the shared units preserves cargo and maintains or improves the complete route's estimated proceeds. Recalculate quantities, cash, cargo and later sales across the itinerary.
+- Keep goods artwork visible across native market and journal view changes in Tabula, Market and Faction Missions.
+- Fit the faction delivery and saved-route Copy buttons to their labels, and use the standard Cursus delete icon proportions in Manage Cursus.
+- Include discovered points of interest and resolved locations in the optional Missions diagnostic snapshot.
+- Correct the Vagrus Mod Framework link in the Nexus listing credits.
+
 ## 0.3.0
 
 - Organise the C# source around itinerary state, commerce planning, interface features and optional diagnostics.

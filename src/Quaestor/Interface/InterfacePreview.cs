@@ -114,9 +114,9 @@ internal sealed partial class InterfacePreview
             ClearMarketBrowse();
             CloseLocalOffers();
             CancelRouteDrag();
-            if (factionIcons.Count > 0)
+            if (iconHandles.Count > 0)
             {
-                ReleaseFactionIcons();
+                ReleaseCampaignIcons();
                 displayedTradeRows = null;
             }
             if (root != null) SetVisible(root, false);
@@ -130,6 +130,8 @@ internal sealed partial class InterfacePreview
             CloseRouteDialogs();
             CloseMarketDestinationPicker();
             ObserveRouteProgress();
+            if (pendingMissionAction.HasValue && deliveryBatchMarket != null)
+                EndFactionDeliveryBatch();
             pendingMissionAction = null;
             CancelRouteDrag();
             if (root != null)
@@ -174,9 +176,9 @@ internal sealed partial class InterfacePreview
             if (FinishTradeRefresh())
             {
                 RefreshTradePlan();
-                UpdateFactionIcons();
                 SettleTradeScroll();
             }
+            UpdateCampaignIcons();
             if (tradeTab == TradeTab.Tabula && tabulaCalculationIndicator.gameObject.activeInHierarchy)
                 tabulaCalculationIndicator.localRotation = Quaternion.Euler(0, 0, -180 * Time.unscaledTime);
         }

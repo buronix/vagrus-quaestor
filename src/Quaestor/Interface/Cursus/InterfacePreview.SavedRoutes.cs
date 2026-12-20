@@ -299,7 +299,6 @@ internal sealed partial class InterfacePreview
                 var row = Surface(list, "Saved route", new Color(.49f, .33f, .16f, .13f));
                 Place(row, 0, 1, 1, 1, 0, -(i + 1) * 44 + 3, 0, -i * 44);
                 var select = Button(row, "Select route", () => SelectRoute(entry, fromManager: true));
-                Place(select, 0, 0, 1, 1, 4, 4, -134, -4);
                 if (entry.Id == selectedListId)
                 {
                     var button = select.GetComponent<Button>();
@@ -315,9 +314,9 @@ internal sealed partial class InterfacePreview
                     routeLibrary.Copy(entry.Id, name);
                     OpenRouteManager();
                 }));
-                Place(copy, 1, 0, 1, 1, -130, 4, -62, -4);
-                FillLabel(copy, "Copy");
-                var delete = Button(row, "Delete route", entry.Id == CursusLibrary.DefaultId ? null : () =>
+                float copyWidth = FitActionButton(copy, "Copy", 18, 32, 39);
+                Place(select, 0, .5f, 1, .5f, 4, -16, -43 - copyWidth, 16);
+                var delete = RouteControl(row, "Delete route", -35, entry.Id == CursusLibrary.DefaultId ? null : () =>
                 {
                     bool activeList = entry.Id == selectedListId;
                     string detail = activeList ? " Default will load." + (RouteDirty ? " Unsaved changes will be lost." : "") : "";
@@ -328,8 +327,7 @@ internal sealed partial class InterfacePreview
                         OpenRouteManager();
                     }, null);
                 });
-                Place(delete, 1, 0, 1, 1, -58, 4, -4, -4);
-                DrawTrash(delete);
+                DrawTrash(delete.GetComponent<RectTransform>());
             }
         });
     }

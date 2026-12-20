@@ -95,7 +95,7 @@ Compare local goods and current stock against prices previously observed in sett
 
 ### Faction Missions
 
-Review available transport offers and accepted deliveries in route order, with rewards, reputation, deadlines, cargo requirements and estimated travel time. Warnings highlight offers whose estimated arrival exceeds the deadline. Accept eligible offers and complete deliveries through the game. If the native Resourcefulness refresh is available, refresh the transport-offer board from Quaestorium.
+Review available transport offers and accepted deliveries in route order, with rewards, reputation, deadlines, cargo requirements and estimated travel time. Warnings highlight offers whose estimated arrival exceeds the deadline. Accept eligible offers and complete deliveries through the game. In Faction Missions, use Turn In on an eligible local contract or Turn In all to complete a feasible combination. Quaestor prioritizes total faction reputation and rechecks the remaining requirements after each native delivery. If the native Resourcefulness refresh is available, refresh the transport-offer board from Quaestorium.
 
 ![Faction transport offers grouped by destination, with estimated arrival and deadline warnings](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/faction-missions.png)
 
@@ -118,11 +118,13 @@ When accepting faction deliveries through Quaestorium, the game's native confirm
 
 ### Missions
 
-See active Journal objectives grouped by the relevant settlements on your itinerary. Objectives spanning multiple settlements can appear at the locations they concern. Open the corresponding native Journal entry for details.
+See active Journal objectives grouped by the relevant settlements on your itinerary, known destinations outside it, and discovered points of interest such as towers, ruins and forts. Objectives spanning multiple locations can appear at the places they concern. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
 
 ![Journal objectives grouped by settlement, including destinations outside the current route](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png)
 
 *Journal objectives grouped by settlement, including destinations outside the current route.*
+
+
 
 ## Optional Dux integration
 

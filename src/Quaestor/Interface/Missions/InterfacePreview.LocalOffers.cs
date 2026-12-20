@@ -20,7 +20,8 @@ internal sealed partial class InterfacePreview
     private List<LocalOffer> displayedLocalOffers;
 
     private readonly record struct LocalOffer(IntPtr Instance, string FactionId, string FactionName, string Destination, int Stop,
-        int Reward, int Reputation, bool CanAccept, MissionCargo[] Goods, int Deadline, int? RouteDays, bool Accepted = false);
+        int Reward, int Reputation, bool CanAccept, MissionCargo[] Goods, int Deadline, int? RouteDays, bool Accepted = false,
+        bool CanDeliver = false);
 
     private void BuildLocalOffers(RectTransform window)
     {
@@ -81,6 +82,9 @@ internal sealed partial class InterfacePreview
             if (tradeTab == TradeTab.FactionMissions && CurrentActionMarket() != null) ShowLocalOffers();
             return;
         }
+        // Delivery actions temporarily own the native Active board.
+        if (deliveryBatchMarket != null || pendingMissionAction?.Category == FactionCategory.Active ||
+            (dispatchedAcceptance != null && dispatchedMissionCategory == FactionCategory.Active)) return;
         if (HasFactionBoard(FactionCategory.Available)) return;
         if (Time.unscaledTime >= localOfferLoadUntil)
         {
@@ -145,8 +149,8 @@ internal sealed partial class InterfacePreview
                     ReadOfferGoods(task, partialRoom, freeSlots),
                     task.expireDays > 0 ? task.expireDays : -1, GetMissionRouteDays(destination, routeDays)));
             }
-            ReadAcceptedMissions(offers, factions, routeOrder, routeDays);
-            offers = offers.OrderBy(offer => offer.Stop)
+            ReadAcceptedMissions(offers, factions, routeOrder, routeDays, capacity);
+            offers = offers.OrderBy(offer => offer.Destination == localOfferMarket && localOfferMarket != null ? -1 : offer.Stop)
                 .ThenBy(offer => OfferDestination(offer), StringComparer.OrdinalIgnoreCase)
                 .ThenBy(offer => offer.Destination, StringComparer.Ordinal)
                 .ThenByDescending(offer => offer.Accepted)
@@ -166,10 +170,12 @@ internal sealed partial class InterfacePreview
     }
 
     private void ReadAcceptedMissions(List<LocalOffer> offers, Dictionary<string, Faction> factions,
-        Dictionary<string, int> routeOrder, IReadOnlyDictionary<string, int?> routeDays)
+        Dictionary<string, int> routeOrder, IReadOnlyDictionary<string, int?> routeDays, CargoSpace space)
     {
         var tasks = caravan.taskHolder?.instances;
         int day = Calendar.Instance?.DayStamp ?? -1;
+        string local = CurrentActionMarket();
+        var inventory = local == null ? null : ReadDeliveryInventory(space);
         for (int i = 0; tasks != null && i < tasks.Count; i++)
         {
             var task = tasks[i];
@@ -181,10 +187,17 @@ internal sealed partial class InterfacePreview
             string destination = task.destNode?.GetUID();
             int stop = destination != null && routeOrder.TryGetValue(destination, out int order) ? order : int.MaxValue;
             int expires = task.GetExpireDaysStamp();
+            bool localDelivery = local != null && destination == local;
+            bool canDeliver = false;
+            if (localDelivery)
+            {
+                try { canDeliver = ReadLocalDelivery(task, local, inventory).HasValue; }
+                catch (Exception error) { ReportInterfaceReadError("checking a local delivery", error); }
+            }
             offers.Add(new LocalOffer(task.Pointer, id, faction.GetName(), destination, stop, task.payment,
                 task.factionReputation, false, ReadOfferGoods(task, null, null),
                 expires > 0 && day > 0 ? Math.Max(0, expires - day) : -1,
-                GetMissionRouteDays(destination, routeDays), Accepted: true));
+                localDelivery ? 0 : GetMissionRouteDays(destination, routeDays), Accepted: true, CanDeliver: canDeliver));
         }
     }
 
@@ -286,10 +299,19 @@ internal sealed partial class InterfacePreview
         foreach (var group in offers.GroupBy(offer => offer.Destination))
         {
             var first = group.First();
-            string suffix = first.Stop == int.MaxValue ? " · Off route" : "";
+            bool localDeliveries = market != null && first.Destination == market && group.Any(offer => offer.Accepted);
+            string suffix = first.Stop == int.MaxValue && !localDeliveries ? " · Off route" : "";
             var heading = Surface(localOfferRows, "Offer destination", CurrentStopTint, false);
             Place(heading, 0, 1, 1, 1, 0, -offset - 30, 0, -offset);
-            Place(Label(heading, OfferDestination(first) + suffix, 18, Blue).rectTransform, 0, 0, 1, 1, 12);
+            float headingRightInset = 0;
+            if (localDeliveries)
+            {
+                var deliverAll = Button(heading, "Turn In all",
+                    group.Any(offer => offer.CanDeliver) ? () => DeliverAllFactionMissions(market) : null);
+                headingRightInset = FitActionButton(deliverAll, "Turn In all", 15, 26, 8) + 16;
+            }
+            Place(Label(heading, OfferDestination(first) + suffix, 18, Blue).rectTransform,
+                0, 0, 1, 1, 12, 0, -headingRightInset, 0);
             offset += 32;
             foreach (var offer in group)
             {
@@ -336,7 +358,13 @@ internal sealed partial class InterfacePreview
         Place(timing.rectTransform, .72f, 0, .87f, 1);
         if (offer.Accepted)
         {
-            Place(Label(row, "Accepted", 15, Blue, TextAnchor.MiddleCenter).rectTransform, .87f, 0, 1, 1);
+            if (market != null && offer.Destination == market)
+            {
+                var deliver = Button(row, "Turn In contract",
+                    offer.CanDeliver ? () => DeliverFactionMission(market, offer.Instance) : null);
+                FitActionButton(deliver, "Turn In", 15, 32, 8);
+            }
+            else Place(Label(row, "Accepted", 15, Blue, TextAnchor.MiddleCenter).rectTransform, .87f, 0, 1, 1);
             return;
         }
         var accept = Button(row, "Accept contract", offer.CanAccept ? () => AcceptLocalOffer(market, offer.Instance) : null);

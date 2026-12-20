@@ -102,11 +102,13 @@ internal sealed partial class InterfacePreview
     private void FinishPendingMissionAction()
     {
         if (pendingMissionAction is not { } pending) return;
+        bool factionDelivery = tradeTab == TradeTab.FactionMissions && pending.Category == FactionCategory.Active;
         if (!CanActAt(pending.Market) || Time.unscaledTime >= pending.Expires)
         {
             if (Time.unscaledTime >= pending.Expires)
                 log.LogWarning($"QUAESTOR_LOCAL_ACTION board={pending.Category} market={pending.Market} action unavailable");
             pendingMissionAction = null;
+            if (factionDelivery) FactionDeliveryUnavailable(pending.Instance);
             return;
         }
         try
@@ -115,12 +117,27 @@ internal sealed partial class InterfacePreview
             {
                 // The tab can be visible before its data rows are ready. Retry on the normal refresh cadence.
                 if (Time.unscaledTime < nextTradeRefresh) return;
-                RefreshTradePlan();
-                bool stillAvailable = displayedTradeRows?.Exists(row => row.MarketId == pending.Market &&
-                    (pending.Category == FactionCategory.Available
-                        ? row.Accept is { Pending: null } offer && offer.Instance == pending.Instance
-                        : row.TurnIn is { FirstRow: true, Pending: null } delivery && delivery.Instance == pending.Instance)) == true;
-                if (!stillAvailable || DispatchTaskRow(pending.Market, pending.Instance, pending.Category))
+                bool stillAvailable;
+                if (factionDelivery)
+                {
+                    nextTradeRefresh = Time.unscaledTime + .15f;
+                    stillAvailable = CanDeliverFactionMission(pending.Market, pending.Instance);
+                }
+                else
+                {
+                    RefreshTradePlan();
+                    stillAvailable = displayedTradeRows?.Exists(row => row.MarketId == pending.Market &&
+                        (pending.Category == FactionCategory.Available
+                            ? row.Accept is { Pending: null } offer && offer.Instance == pending.Instance
+                            : row.TurnIn is { FirstRow: true, Pending: null } delivery && delivery.Instance == pending.Instance)) == true;
+                }
+                if (!stillAvailable)
+                {
+                    pendingMissionAction = null;
+                    if (factionDelivery) FactionDeliveryUnavailable(pending.Instance);
+                    return;
+                }
+                if (DispatchTaskRow(pending.Market, pending.Instance, pending.Category))
                     pendingMissionAction = null;
             }
             else if (!missionTabRequested && BaseUIEx.IsOpenFactionUI && BaseUIEx.FactionUI != null)
@@ -133,6 +150,7 @@ internal sealed partial class InterfacePreview
         catch (Exception error)
         {
             pendingMissionAction = null;
+            if (factionDelivery) EndFactionDeliveryBatch();
             ReportInterfaceReadError("opening a faction mission action", error);
         }
     }

@@ -23,7 +23,8 @@ internal sealed partial class InterfacePreview
     private float acceptanceRefreshDeadline;
     private bool resetTradeScroll;
     private bool TradeRefreshInProgress => pendingMissionAction.HasValue || dispatchedAcceptance != null ||
-        pendingDirectSale.HasValue || directSale != null || pendingDirectBuy.HasValue || directBuy != null;
+        pendingDirectSale.HasValue || directSale != null || pendingDirectBuy.HasValue || directBuy != null ||
+        deliveryBatchMarket != null;
 
     private void InstallAcceptanceObserver(Harmony harmony)
     {
@@ -126,7 +127,8 @@ internal sealed partial class InterfacePreview
             SetTabulaRowsVisible(false);
             SetVisible(tabulaCalculation, false);
         }
-        tradeRefreshMessage.text = mission ? "Confirming faction mission…" : "Updating trade plan…";
+        tradeRefreshMessage.text = deliveryBatchMarket != null ? "Turning in faction missions…" :
+            mission ? "Confirming faction mission…" : "Updating trade plan…";
         SetVisible(tradeRefreshBlocker, true);
     }
 
@@ -146,6 +148,8 @@ internal sealed partial class InterfacePreview
     {
         if (dispatchedAcceptance != null)
         {
+            // A native confirmation or reward dialog may have opened during dispatch this frame.
+            if (NativeModalIsOpen(caravan)) return false;
             // Native task callbacks can run before the cargo view is rebuilt.
             var cargo = caravan.cargo;
             bool cargoReady = cargo != null && !cargo._viewModelDirty && !cargo._viewModelNeedsRebuild;
@@ -155,6 +159,8 @@ internal sealed partial class InterfacePreview
                 ? dispatchedAcceptance.status == TaskStatus.Completed
                 : dispatchedAcceptance.status is TaskStatus.Assigned or TaskStatus.PrepReady or TaskStatus.Ready);
             bool inTabula = tradeTab == TradeTab.Tabula && quaestoriumOpen;
+            bool factionDelivery = dispatchedMissionCategory == FactionCategory.Active &&
+                tradeTab == TradeTab.FactionMissions;
             if (succeeded && inTabula)
                 plannedMissionReceipt = (dispatchedAcceptance.Pointer, dispatchedMissionCategory == FactionCategory.Available);
             else if (succeeded)
@@ -162,6 +168,14 @@ internal sealed partial class InterfacePreview
             dispatchedAcceptance = null;
             acceptanceResult = null;
             nextTradeRefresh = 0;
+            if (factionDelivery)
+            {
+                // The native completion has returned. Batch selection reads the actual cargo slots,
+                // independently of whether the optional Cargo UI view model has rebuilt yet.
+                if (deliveryBatchMarket != null && succeeded)
+                    QueueNextFactionDelivery();
+                else EndFactionDeliveryBatch();
+            }
         }
         return !TradeRefreshInProgress;
     }
@@ -211,6 +225,8 @@ internal sealed partial class InterfacePreview
         pendingDirectBuy = null;
         directBuy = null;
         pendingMissionAction = null;
+        deliveryBatchMarket = null;
+        skippedBatchDeliveries.Clear();
         pendingTradeOfferRefresh = null;
         dispatchedAcceptance = null;
         acceptanceResult = null;

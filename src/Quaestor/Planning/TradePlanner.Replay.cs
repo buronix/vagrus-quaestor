@@ -11,7 +11,7 @@ internal static partial class TradePlanner
         <returns>The resulting managed state, or null if an order cannot be fulfilled.</returns>
     */
     private static CircuitState ReplayStop(CircuitInput input, CircuitState state, int index, IEnumerable<TradeRow> schedule,
-        IEnumerable<TradeRow> mandatory, ResaleOption[][] purchases, long mainSlots)
+        IEnumerable<TradeRow> mandatory, ResaleOption[][] purchases, long mainSlots, bool exactSales = false)
     {
         var stops = input.Stops;
         var stop = stops[index];
@@ -25,7 +25,7 @@ internal static partial class TradePlanner
             {
                 if (!SalePrices(stop).TryGetValue(row.GoodsId, out var quote)) return null;
                 decimal rankedUnitPrice = RankSalePrice(quote, stop, input.MarketStockLifetime);
-                next = SaleChoices(state, stop, index, row.GoodsId, quote, rankedUnitPrice)
+                next = SaleChoices(state, stop, index, row.GoodsId, quote, rankedUnitPrice, exactSales ? row.Units : null)
                     .FirstOrDefault(choice => choice != state && choice.Last.Row.Units == row.Units);
             }
             else if (row.Accept is { } acceptance)

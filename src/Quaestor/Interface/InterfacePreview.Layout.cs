@@ -87,6 +87,19 @@ internal sealed partial class InterfacePreview
         Place(label.rectTransform, 0, 0, 1, 1);
     }
 
+    /**
+        <summary>Fits a fixed text action to its font and padding, aligned to the right of its parent.</summary>
+    */
+    private float FitActionButton(RectTransform button, string value, int fontSize, float height, float rightInset)
+    {
+        var label = Label(button, value, fontSize, Paper, TextAnchor.MiddleCenter);
+        const float padding = 12;
+        float width = Mathf.Ceil(label.GetPreferredValues(value).x) + padding * 2;
+        Place(button, 1, .5f, 1, .5f, -rightInset - width, -height / 2, -rightInset, height / 2);
+        Place(label.rectTransform, 0, 0, 1, 1, padding, 0, -padding, 0);
+        return width;
+    }
+
     private void Header(RectTransform parent, string title, Action close)
     {
         var heading = Rect("Header", parent);

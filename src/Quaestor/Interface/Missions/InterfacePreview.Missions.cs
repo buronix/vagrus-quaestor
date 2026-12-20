@@ -15,14 +15,15 @@ internal sealed partial class InterfacePreview
     private float nextMissionsRefresh;
     private MissionObjectiveText missionObjectiveText;
     private MissionObjectiveText missionRegionText;
+    private readonly Dictionary<string, string> missionPointsOfInterest = new(StringComparer.Ordinal);
     private PendingJournalSelection pendingJournalSelection;
     private (string Node, bool InSettlement, float Offset)? missionsReturn;
     private bool restoreMissionsScroll;
 
     private readonly record struct MissionLink(string JournalId, IntPtr Task);
-    private readonly record struct MissionSite(string Market, MissionLink Mission, MissionLink Objective, string Title,
+    private readonly record struct MissionSite(string Location, MissionLink Mission, MissionLink Objective, string Title,
         string Detail, string Region = null, int Chapter = 0, int Order = 0, string ChapterContext = null);
-    private readonly record struct MissionsRow(string Market, long? Movement, string Title, string Detail, MissionLink Link);
+    private readonly record struct MissionsRow(string Location, long? Movement, string Title, string Detail, MissionLink Link);
 
     private sealed class PendingJournalSelection
     {
@@ -63,18 +64,26 @@ internal sealed partial class InterfacePreview
                 travel.Insert(0, new MarketBrowse.Travel(local, 0, 0, 0));
             }
             var rows = new List<MissionsRow>();
-            var routeMarkets = travel.Select(stop => stop.Market).ToHashSet();
+            var displayedLocations = travel.Select(stop => stop.Market).ToHashSet();
+            string currentNode = caravan.curNode?.GetUID();
+            if (currentNode != null && missionPointsOfInterest.ContainsKey(currentNode) && displayedLocations.Add(currentNode))
+                AddMissionGroup(rows, sites.Where(site => site.Location == currentNode), currentNode, 0,
+                    $"{MissionLocationName(currentNode)} · Point of interest");
             foreach (var stop in travel)
-                AddMissionGroup(rows, sites.Where(site => site.Market == stop.Market), stop.Market, stop.Movement);
-            foreach (var destination in sites.Where(site => site.Market != null && !routeMarkets.Contains(site.Market))
-                         .GroupBy(site => site.Market)
-                         .OrderBy(group => SettlementName(group.Key), StringComparer.CurrentCultureIgnoreCase))
-                AddMissionGroup(rows, destination, destination.Key, null, $"{SettlementName(destination.Key)} · Off route");
+                AddMissionGroup(rows, sites.Where(site => site.Location == stop.Market), stop.Market, stop.Movement);
+            foreach (var destination in sites.Where(site => site.Location != null && !displayedLocations.Contains(site.Location))
+                         .GroupBy(site => site.Location)
+                         .OrderBy(group => missionPointsOfInterest.ContainsKey(group.Key))
+                         .ThenBy(group => MissionLocationName(group.Key), StringComparer.CurrentCultureIgnoreCase))
+            {
+                string kind = missionPointsOfInterest.ContainsKey(destination.Key) ? " · Point of interest" : "";
+                AddMissionGroup(rows, destination, destination.Key, null, $"{MissionLocationName(destination.Key)}{kind} · Off route");
+            }
             foreach (var area in sites.Where(site => site.Region != null)
                          .GroupBy(site => site.Region).OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase))
                 AddMissionGroup(rows, area, null, null, $"Region · {area.Key}");
-            AddMissionGroup(rows, sites.Where(site => site.Market == null && site.Region == null), null, null, "No known location");
-            missionsStatus.text = rows.Count == 0 ? "No active mission objectives on this Cursus." : "";
+            AddMissionGroup(rows, sites.Where(site => site.Location == null && site.Region == null), null, null, "No known location");
+            missionsStatus.text = rows.Count == 0 ? "No active mission objectives." : "";
             RenderMissions(rows);
         }
         catch (Exception error)
@@ -86,7 +95,7 @@ internal sealed partial class InterfacePreview
     }
 
     /**
-        <summary>Collects visible Journal and active transport objectives and associates known destinations with the route.</summary>
+        <summary>Collects visible Journal and active transport objectives, including known locations outside the route.</summary>
     */
     private List<MissionSite> ReadMissionSites()
     {
@@ -104,39 +113,52 @@ internal sealed partial class InterfacePreview
             }
             catch (Exception error) { ReportInterfaceReadError("reading a Journal objective", error); }
         }
-        if (journalIds is { Count: > 0 }) SaveMissionsSnapshot(journalIds, sites);
-
         var tasks = caravan.taskHolder?.instances;
         for (int i = 0; tasks != null && i < tasks.Count; i++)
         {
             try { AddTaskSites(sites, tasks[i]); }
             catch (Exception error) { ReportInterfaceReadError("reading an active task", error); }
         }
+        if (journalIds is { Count: > 0 }) SaveMissionsSnapshot(journalIds, sites);
         return sites;
     }
 
+    /**
+        <summary>Indexes discovered settlements and named points of interest exposed by the native map.</summary>
+    */
     private void ReadMissionLocationNames()
     {
         var names = new List<(string Name, string Id)>();
         var regions = new HashSet<string>();
+        missionPointsOfInterest.Clear();
         var nodes = Node.GetPool();
         for (int i = 0; nodes != null && i < nodes.Count; i++)
         {
-            var node = nodes[i];
-            if (node == null || !node.IsSeen()) continue;
-            if (node.Region?.GetName(false) is { Length: > 0 } region) regions.Add(region);
-            if (!node.IsSettlement()) continue;
-            string id = node.GetUID();
-            if (string.IsNullOrEmpty(id)) continue;
-            names.Add((node.GetName(false, false), id));
-            names.Add((node.GetName(true, true), id));
+            try
+            {
+                var node = nodes[i];
+                if (node == null || !node.IsSeen()) continue;
+                if (node.Region?.GetName(false) is { Length: > 0 } region) regions.Add(region);
+                bool settlement = node.IsSettlement();
+                if (!settlement && (!node.IsPOI() || node.PoiType == POIType.HiddenByDefault)) continue;
+                string id = node.GetUID();
+                string name = node.GetName(false, false);
+                if (string.IsNullOrEmpty(id) || string.IsNullOrWhiteSpace(name) || name == id) continue;
+                names.Add((name, id));
+                names.Add((node.GetName(true, true), id));
+                if (!settlement) missionPointsOfInterest[id] = name;
+            }
+            catch (Exception error) { ReportInterfaceReadError("reading a mission map location", error); }
         }
         missionObjectiveText = new MissionObjectiveText(names);
         missionRegionText = new MissionObjectiveText(regions.Select(region => (region, region)));
     }
 
+    private string MissionLocationName(string location) =>
+        missionPointsOfInterest.TryGetValue(location, out string name) ? name : SettlementName(location);
+
     /**
-        <summary>Associates an active Journal chapter with explicitly resolved settlements or broader regions.</summary>
+        <summary>Associates an active Journal chapter with explicitly resolved locations or broader regions.</summary>
     */
     private void AddJournalSite(List<MissionSite> sites, string id, Journal entry)
     {
@@ -147,43 +169,46 @@ internal sealed partial class InterfacePreview
         if (string.IsNullOrWhiteSpace(title)) return;
 
         var (chapter, chapterEntry) = ReadMissionChapter(mission, entry);
-        string exactNode = FixedSettlement(entry.marker);
+        string exactNode = FixedLocation(entry.marker);
         string description = entry.GetDescription();
         var instructions = missionObjectiveText.Locations(description);
         bool hasActiveChildren = HasActiveJournalDescendant(entry, 0);
+        bool searchArea = IsSearchArea(entry.marker);
         var link = new MissionSite(null, new MissionLink(null, mission.Pointer), new MissionLink(id, IntPtr.Zero),
             title, null, Chapter: chapter, Order: entry.order);
 
         foreach (var instruction in instructions)
         {
             if (instruction.Destination != null)
-                AddAtSettlement(instruction.Destination, instruction.Detail);
+                AddAtLocation(instruction.Destination, instruction.Detail);
             else if (!hasActiveChildren || exactNode != null || missionRegionText.Destinations(instruction.Detail).Count > 0)
                 AddUndetermined(instruction.Detail);
         }
         if (instructions.Count == 0 && !hasActiveChildren)
             AddUndetermined(MissionObjectiveText.Clean(description));
 
-        void AddAtSettlement(string destination, string detail)
+        void AddAtLocation(string destination, string detail)
         {
             string context = null;
             if (chapterEntry != null && chapterEntry.Pointer != entry.Pointer && IsVisibleObjective(chapterEntry))
                 context = string.Join("\n", missionObjectiveText.Locations(chapterEntry.GetDescription())
                     .Where(instruction => instruction.Destination == destination)
                     .Select(instruction => instruction.Detail).Distinct());
-            sites.Add(link with { Market = destination, Detail = detail, ChapterContext = context });
+            // A named landmark can locate a search without revealing the marker's internal centre.
+            if (searchArea && missionPointsOfInterest.ContainsKey(destination))
+                detail = string.IsNullOrEmpty(detail) ? "Search area" : detail + " · Search area";
+            sites.Add(link with { Location = destination, Detail = detail, ChapterContext = context });
         }
 
         void AddUndetermined(string detail)
         {
-            bool search = IsSearchArea(entry.marker);
             var namedRegions = missionRegionText.Destinations(detail);
-            string destination = exactNode ?? (!search && namedRegions.Count == 0 &&
+            string destination = exactNode ?? (!searchArea && namedRegions.Count == 0 &&
                 instructions.All(instruction => instruction.Destination == null)
-                ? FixedSettlement(chapterEntry?.marker) : null);
+                ? FixedLocation(chapterEntry?.marker) : null);
             if (destination != null)
             {
-                AddAtSettlement(destination, detail);
+                AddAtLocation(destination, detail);
                 return;
             }
 
@@ -196,7 +221,7 @@ internal sealed partial class InterfacePreview
                 if (matching.Count > 0) regions = matching.ToArray();
             }
 
-            if (search) detail = string.IsNullOrEmpty(detail) ? "Search area" : detail + " · Search area";
+            if (searchArea) detail = string.IsNullOrEmpty(detail) ? "Search area" : detail + " · Search area";
             if (regions.Length == 0) sites.Add(link with { Detail = detail });
             else foreach (string region in regions) sites.Add(link with { Region = region, Detail = detail });
         }
@@ -227,8 +252,15 @@ internal sealed partial class InterfacePreview
         return false;
     }
 
-    private static string FixedSettlement(JournalMarker marker) =>
-        marker?.node is { } node && node.IsSettlement() && node.IsSeen() ? FixedMissionNode(marker) : null;
+    /**
+        <summary>Resolves a fixed, discovered destination while keeping random and radius markers as search areas.</summary>
+    */
+    private string FixedLocation(JournalMarker marker)
+    {
+        string destination = FixedMissionNode(marker);
+        return !string.IsNullOrEmpty(destination) && marker.node.IsSeen() &&
+            (marker.node.IsSettlement() || missionPointsOfInterest.ContainsKey(destination)) ? destination : null;
+    }
 
     private static (int Number, Journal Entry) ReadMissionChapter(Journal mission, Journal entry)
     {
@@ -266,7 +298,7 @@ internal sealed partial class InterfacePreview
                 string name = passenger.GetName();
                 if (string.IsNullOrWhiteSpace(name)) name = task.GetFullName();
                 sites.Add(new MissionSite(destinationId, link, link, title,
-                    $"Deliver {name} to {SettlementName(destinationId)}"));
+                    $"Deliver {name} to {MissionLocationName(destinationId)}"));
                 return;
             }
         }
@@ -314,7 +346,7 @@ internal sealed partial class InterfacePreview
     private static string FixedMissionNode(JournalMarker marker) => marker?.type == JournalMarkerType.Fix && !IsSearchArea(marker)
         ? marker.node?.GetUID() : null;
 
-    private static void AddMissionGroup(List<MissionsRow> rows, IEnumerable<MissionSite> sites, string market, long? movement,
+    private static void AddMissionGroup(List<MissionsRow> rows, IEnumerable<MissionSite> sites, string location, long? movement,
         string heading = null)
     {
         int groupStart = rows.Count;
@@ -334,10 +366,10 @@ internal sealed partial class InterfacePreview
                 if (!string.IsNullOrWhiteSpace(site.Detail) && !details.Contains(site.Detail)) details.Add(site.Detail);
             }
             string title = first.Chapter > 0 ? $"{first.Title} · Ch{first.Chapter}" : first.Title;
-            rows.Add(new MissionsRow(market, movement, title, string.Join("\n", details), ordered.Last().Objective));
+            rows.Add(new MissionsRow(location, movement, title, string.Join("\n", details), ordered.Last().Objective));
         }
         if (rows.Count > groupStart)
-            rows.Insert(groupStart, new MissionsRow(market, movement, heading, null, default));
+            rows.Insert(groupStart, new MissionsRow(location, movement, heading, null, default));
     }
 
     private void RenderMissions(List<MissionsRow> rows)
@@ -350,9 +382,9 @@ internal sealed partial class InterfacePreview
         foreach (var item in rows)
         {
             bool heading = item.Link == default;
-            var row = heading ? Surface(missionsRows, "Mission settlement", new Color(.86f, .66f, .32f, .33f)) :
+            var row = heading ? Surface(missionsRows, "Mission location", new Color(.86f, .66f, .32f, .33f)) :
                 OutlinedRow(missionsRows, "Mission objective");
-            string title = heading && item.Title == null ? SettlementName(item.Market) : item.Title;
+            string title = heading && item.Title == null ? MissionLocationName(item.Location) : item.Title;
             if (heading && item.Movement is long mp) title += $" · {mp} MP";
             var label = Label(row, title, 17, heading ? Blue : Ink);
             Place(label.rectTransform, 0, 1, heading ? 1 : .79f, 1, 12, -30, -8, 0);

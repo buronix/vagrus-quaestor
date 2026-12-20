@@ -3,7 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>VagrusQuaestor</AssemblyName>
     <RootNamespace>VagrusQuaestor</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src/Quaestor</PathMap>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
