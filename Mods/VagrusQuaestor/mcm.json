@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Vagrus Quaestor",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "file": "settings.cfg",
   "apply": "live",
   "settings": [
@@ -10,6 +10,13 @@
       "type": "bool",
       "label": "Dux integration",
       "tooltip": "Set Dux to the next Cursus stop once when you leave a settlement.",
+      "default": false
+    },
+    {
+      "key": "MissionsShowDeadlines",
+      "type": "bool",
+      "label": "Missions Show Deadlines",
+      "tooltip": "Show confirmed mission deadlines and an Extend +30d button on eligible missions. Extending deadlines changes gameplay.",
       "default": false
     }
   ]

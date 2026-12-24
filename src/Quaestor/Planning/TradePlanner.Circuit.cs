@@ -14,6 +14,8 @@ internal static partial class TradePlanner
     private const int MaxMarketStacks = 2;
     private const int RotationAlternatives = 8;
 
+    internal readonly record struct PurchaseReceipt(decimal UnitCost, int Remaining);
+
     /**
         <summary>Managed snapshot of the itinerary, cargo, treasury, contracts and supply budget at the start of a calculation.</summary>
     */
@@ -21,7 +23,8 @@ internal static partial class TradePlanner
     {
         internal CircuitInput(IReadOnlyList<CargoLot> cargo, IReadOnlyList<Stop> stops, int freeSlots, int cash,
             IReadOnlyList<Contract> contracts, IReadOnlyList<MissionOffer> offers, int day, ProvisionBudget provisions,
-            int marketStockLifetime)
+            int marketStockLifetime, IReadOnlyDictionary<string, PurchaseReceipt> departurePurchases = null,
+            IReadOnlyDictionary<string, decimal> departureSalePrices = null)
         {
             Cargo = cargo;
             Stops = stops;
@@ -32,6 +35,8 @@ internal static partial class TradePlanner
             Day = day;
             Provisions = provisions;
             MarketStockLifetime = marketStockLifetime;
+            DeparturePurchases = departurePurchases ?? new Dictionary<string, PurchaseReceipt>();
+            DepartureSalePrices = departureSalePrices ?? new Dictionary<string, decimal>();
         }
 
         internal IReadOnlyList<CargoLot> Cargo { get; }
@@ -43,6 +48,8 @@ internal static partial class TradePlanner
         internal int Day { get; }
         internal ProvisionBudget Provisions { get; }
         internal int MarketStockLifetime { get; }
+        internal IReadOnlyDictionary<string, PurchaseReceipt> DeparturePurchases { get; }
+        internal IReadOnlyDictionary<string, decimal> DepartureSalePrices { get; }
     }
 
     private readonly record struct CargoBalance(int Units, int MainUnits, int Slots, int Stack);
@@ -91,6 +98,8 @@ internal static partial class TradePlanner
         internal Dictionary<string, int> Saleable = new();
         internal Dictionary<(string Market, string Good), int> Bought = new();
         internal Dictionary<(string Market, string Good), int> Sold = new();
+        internal IReadOnlyDictionary<string, PurchaseReceipt> DeparturePurchases;
+        internal IReadOnlyDictionary<string, decimal> DepartureSalePrices;
 
         internal CircuitState Copy() => new()
         {
@@ -103,7 +112,9 @@ internal static partial class TradePlanner
             Cargo = new(Cargo),
             Saleable = new(Saleable),
             Bought = new(Bought),
-            Sold = new(Sold)
+            Sold = new(Sold),
+            DeparturePurchases = DeparturePurchases,
+            DepartureSalePrices = DepartureSalePrices
         };
 
         internal void AddRow(TradeRow row)
@@ -142,6 +153,10 @@ internal static partial class TradePlanner
         <summary>Compares complete plans from the primary and slot-reuse searches, then validates and improves the selected continuation.</summary>
     */
     internal static List<TradeRow> PlanCircuit(CircuitInput input, CancellationToken cancellation, out CircuitTiming timing)
+        => PlanCircuit(input, cancellation, out timing, reviewDeparture: true);
+
+    private static List<TradeRow> PlanCircuit(CircuitInput input, CancellationToken cancellation, out CircuitTiming timing,
+        bool reviewDeparture)
     {
         var clock = Stopwatch.StartNew();
         var stops = input.Stops;
@@ -300,6 +315,18 @@ internal static partial class TradePlanner
         if (reused != null) incumbent = ReadPlanRows(reused);
         incumbent = ConsolidateSameVisitTrades(incumbent, input, mainSlots,
             schedule => ReplayPrefix(stops.Count - 1, schedule, exactSales: true), cancellation);
+        if (reviewDeparture)
+        {
+            try
+            {
+                incumbent = ReviewDeparturePurchase(incumbent, input, mainSlots,
+                    (stop, schedule) => ReplayPrefix(stop, schedule, exactSales: true), SearchContinuation, cancellation);
+            }
+            catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+            {
+                alternativeError ??= error;
+            }
+        }
         timing = new CircuitTiming(primarySearchMs, slotReuseSearchMs, replayMs, selectedSlotReuse,
             EndingRankedCash(incumbent, input.Cash) - adjustedCash,
             occupied - OccupiedSlotMovement(incumbent, input, mainSlots),
@@ -315,7 +342,8 @@ internal static partial class TradePlanner
         long mainSlots = input.Cargo.Sum(lot => (long)lot.OccupiedMainSlots) + input.FreeSlots;
         var mandatory = Plan(input.Cargo, input.Stops, input.FreeSlots, input.Cash, input.Contracts, input.Day,
             out _, input.Provisions, mandatoryOnly: true);
-        var start = new CircuitState { Cash = input.Cash, FreeSlots = input.FreeSlots };
+        var start = new CircuitState { Cash = input.Cash, FreeSlots = input.FreeSlots,
+            DeparturePurchases = input.DeparturePurchases, DepartureSalePrices = input.DepartureSalePrices };
         foreach (var lot in input.Cargo)
         {
             start.Cargo.Add(lot.GoodsId, new CargoBalance(lot.Units, lot.MainUnits, lot.OccupiedMainSlots, lot.StackSize));
@@ -670,6 +698,11 @@ internal static partial class TradePlanner
         decimal rankedUnitPrice, int? fixedUnits = null)
     {
         yield return state;
+        // A confirmed purchase at this visit cannot justify an immediate commercial sale at a loss.
+        // Mandatory supply funding and faction turn-ins are handled separately.
+        if (index == 0 && state.DeparturePurchases != null &&
+            state.DeparturePurchases.TryGetValue(good, out var receipt) && quote.PerUnit <= receipt.UnitCost)
+            yield break;
         if (!state.Cargo.TryGetValue(good, out var balance) || balance.Stack <= 0) yield break;
         var key = (stop.MarketId, good);
         int used = state.Sold.GetValueOrDefault(key);
@@ -759,6 +792,10 @@ internal static partial class TradePlanner
         state.Cargo.TryGetValue(product.Id, out var balance);
         long capacity = ((long)balance.Slots + state.FreeSlots) * product.StackSize - balance.MainUnits;
         int maximum = product.AffordableQuantity((int)Math.Min(product.ComparisonQuantity - (long)used, capacity), state.Cash);
+        // After confirmation the order is finished, except for any quantity the player chose to leave unbought.
+        if (index == 0 && state.DeparturePurchases != null && state.DeparturePurchases.TryGetValue(product.Id, out var receipt) &&
+            product.UnitBuyPrice(1) >= receipt.UnitCost)
+            maximum = Math.Min(maximum, Math.Max(0, receipt.Remaining - used));
         foreach (var option in options)
         {
             var saleKey = (stops[option.Destination].MarketId, product.Id);
@@ -770,6 +807,9 @@ internal static partial class TradePlanner
             foreach (int units in quantities)
             {
                 long cost = product.PurchaseCost(units);
+                if (index == 0 && state.DepartureSalePrices != null &&
+                    state.DepartureSalePrices.TryGetValue(product.Id, out decimal salePrice) &&
+                    product.UnitBuyPrice(units) >= salePrice) continue;
                 if (cost <= 0 || cost > state.Cash || cost > int.MaxValue || (long)option.Quote.PerUnit * units > int.MaxValue ||
                     option.RankedMargin(units) <= 0) continue;
                 var buy = state.Copy();

@@ -1,1 +1,1 @@
--- Registers the optional Mods page. Quaestor reads settings.cfg on departure.
+-- Registers the optional Mods page. Quaestor reads settings.cfg when using these features.

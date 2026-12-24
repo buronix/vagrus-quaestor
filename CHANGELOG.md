@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+### Missions
+
+- Resolve more active Journal objectives to their named destinations, including rescues, inquiries, petitions and returns. Read follow-up directions, chapter venues and locations named through local contacts. Harvek's Chapter 2 rescue now appears under Fort Viridium.
+- List multiple destinations for the same objective and label explicit alternatives. Keep related instructions together and group broad searches by area. Distinguish places where goods are acquired from places where they are delivered.
+- Enable **Missions Show Deadlines** in the Mod Configuration Menu to see confirmed expiration timers. The setting is off by default. Deadlines are green above 30 days, amber from 8 to 30 days and red at 7 days or fewer. Story wait timers remain outside this feature.
+- Use **Extend +30d** beside the compact **Open Journal** button on an eligible mission. Confirming the extension changes gameplay for the selected mission, and the next game save records the new deadline.
+
+### Tabula and Market
+
+- Compare keeping cargo space available with buying extra units at departure, taking subsequent sales and purchases into account.
+- Use confirmed trade prices and quantities to avoid loss-making or break-even reversals during the same visit, retain the remainder of partial purchases and avoid repeating completed purchases at the same or a higher price. Required supplies and contract deliveries remain available.
+- Restore the visit's confirmed trades when reloading a save through Quaestor's external checkpoint. The trade history for a visit expires after travel or a change of day.
+
 ## 0.4.0
 
 - Group Journal objectives by discovered named points of interest, including towers, ruins, forts and other map locations outside Cursus.

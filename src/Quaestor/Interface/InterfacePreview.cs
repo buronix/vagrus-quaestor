@@ -123,6 +123,7 @@ internal sealed partial class InterfacePreview
             return;
         }
         if (browsedMarket != null && browsedMarket != CurrentActionMarket()) ClearMarketBrowse();
+        UpdateTradeVisit();
         UpdateDirectSale();
         UpdateDirectBuy();
         if (NativeModalIsOpen(current))
@@ -166,6 +167,7 @@ internal sealed partial class InterfacePreview
         SetVisible(cursus, cursusOpen);
         SetVisible(quaestorium, quaestoriumOpen);
         UpdateSaveTooltip();
+        UpdateMissionDeadlineTooltip();
         HandleEscape();
         if (quaestoriumOpen)
         {

@@ -234,6 +234,8 @@ internal sealed partial class InterfacePreview
             {
                 checkpoint.ListId = preview.selectedListId;
                 checkpoint.ListRevision = preview.selectedListRevision;
+                checkpoint.Trades = preview.CaptureTradeVisit(__4?.node ?? preview.CurrentActionMarket(),
+                    __4?.daystamp ?? (Calendar.Instance?.DayStamp ?? -1), __4?.settlement ?? (preview.CurrentActionMarket() != null));
             }
             else if (checkpoint.Schema < RouteCheckpointStore.CurrentSchema && checkpoint.ListId == null)
             {
@@ -369,6 +371,7 @@ internal sealed partial class InterfacePreview
         ClearMarketBrowse();
         pendingMarketReview = null;
         ClearTradeRefresh();
+        RestoreTradeVisit(checkpoint?.Trades);
         lotPrices.Clear();
         missionLegCosts.Clear();
         resetTradeScroll = true;

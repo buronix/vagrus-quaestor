@@ -21,6 +21,10 @@ internal sealed partial class InterfacePreview
     private CircuitResult? timedCircuit;
     private (string Market, string Good, int Units, int CashChange)? plannedTradeReceipt;
     private (IntPtr Instance, bool Accepted)? plannedMissionReceipt;
+    private string tradeVisitMarket;
+    private int tradeVisitDay;
+    private readonly Dictionary<string, (int Units, decimal UnitCost, int Remaining)> visitPurchases = new();
+    private readonly Dictionary<string, decimal> visitSales = new();
 
     /**
         <summary>Reuses compatible results or queues a managed background calculation for the current route.</summary>
@@ -134,10 +138,78 @@ internal sealed partial class InterfacePreview
         plannedMissionReceipt = null;
     }
 
-    private void RecordPlannedTrade(string market, string good, int units, int cashChange)
+    /**
+        <summary>Records the actual settlement trade and, when applicable, the completed Tabula order.</summary>
+    */
+    private void RecordPlannedTrade(string market, string good, int units, int cashChange, int remainingPurchase = 0)
     {
         if (tradeTab == TradeTab.Tabula && quaestoriumOpen && cashChange != 0)
+        {
             plannedTradeReceipt = (market, good, units, cashChange);
+            if (units > 0 && circuitRows != null)
+            {
+                int plannedUnits = circuitRows.Where(row => row.StopIndex == 0 && row.MarketId == market &&
+                    row.GoodsId == good && row.Purchase.HasValue).Sum(row => row.Units);
+                if (plannedUnits > 0) remainingPurchase = Math.Max(0, plannedUnits - units);
+            }
+        }
+        UpdateTradeVisit();
+        tradeVisitMarket = market;
+        tradeVisitDay = Calendar.Instance?.DayStamp ?? -1;
+        visitPurchases.TryGetValue(good, out var previous);
+        if (units > 0 && cashChange < 0)
+            visitPurchases[good] = (previous.Units + units, Math.Max(previous.UnitCost, -(decimal)cashChange / units), remainingPurchase);
+        else if (units < 0 && cashChange > 0)
+        {
+            decimal price = (decimal)cashChange / -units;
+            visitSales[good] = visitSales.TryGetValue(good, out var previousPrice) ? Math.Min(price, previousPrice) : price;
+            int remaining = previous.Units + units;
+            if (remaining <= 0) visitPurchases.Remove(good);
+            else visitPurchases[good] = (remaining, previous.UnitCost, previous.Remaining);
+        }
+    }
+
+    /**
+        <summary>Expires confirmed trade prices when the caravan leaves the settlement or advances the day.</summary>
+    */
+    private void UpdateTradeVisit()
+    {
+        if ((visitPurchases.Count > 0 || visitSales.Count > 0) && (tradeVisitMarket != CurrentActionMarket() ||
+            tradeVisitDay != (Calendar.Instance?.DayStamp ?? -1)))
+        {
+            visitPurchases.Clear();
+            visitSales.Clear();
+        }
+    }
+
+    /**
+        <summary>Copies only the trade evidence belonging to the settlement and day being saved.</summary>
+    */
+    private RouteCheckpointStore.TradeVisit CaptureTradeVisit(string node, int day, bool inSettlement)
+    {
+        if (!inSettlement || node != tradeVisitMarket || day != tradeVisitDay ||
+            (visitPurchases.Count == 0 && visitSales.Count == 0)) return null;
+        return new RouteCheckpointStore.TradeVisit
+        {
+            Market = tradeVisitMarket,
+            Day = tradeVisitDay,
+            Purchases = visitPurchases.ToDictionary(item => item.Key, item =>
+                new RouteCheckpointStore.VisitPurchase(item.Value.Units, item.Value.UnitCost, item.Value.Remaining)),
+            Sales = new Dictionary<string, decimal>(visitSales)
+        };
+    }
+
+    /**
+        <summary>Restores confirmed orders only when the loaded checkpoint matches the active visit.</summary>
+    */
+    private void RestoreTradeVisit(RouteCheckpointStore.TradeVisit trades)
+    {
+        if (trades == null || !trades.Matches(CurrentActionMarket(), Calendar.Instance?.DayStamp ?? -1)) return;
+        tradeVisitMarket = trades.Market;
+        tradeVisitDay = trades.Day;
+        foreach (var (good, purchase) in trades.Purchases)
+            visitPurchases[good] = (purchase.Units, purchase.UnitCost, purchase.Remaining);
+        foreach (var (good, price) in trades.Sales) visitSales[good] = price;
     }
 
     /**
@@ -150,7 +222,9 @@ internal sealed partial class InterfacePreview
             circuitRows is not { Count: > 0 } rows || rows[0] is not { StopIndex: 0 } action ||
             action.MarketId != receipt.Market || action.GoodsId != receipt.Good || action.Before == action.After ||
             action.After - action.Before != receipt.Units || (action.Total < 0) != (receipt.CashChange < 0) ||
-            action.TurnIn.HasValue || rows.Skip(1).Any(row => row.GoodsId == receipt.Good && row.MarketId == receipt.Market) ||
+            (action.Purchase.HasValue && action.Total != receipt.CashChange) ||
+            action.TurnIn.HasValue || rows.Skip(1).Any(row => row.GoodsId == receipt.Good && row.MarketId == receipt.Market &&
+                (row.StopIndex == 0 || !UnchangedReturnSale(previous, current, row))) ||
             current.Cash != (long)previous.Cash + receipt.CashChange || current.FreeSlots != action.FreeMainSlots ||
             CargoUnits(current, receipt.Good) != (long)CargoUnits(previous, receipt.Good) + receipt.Units ||
             !SameCircuitInput(previous, current, receipt.Good, receipt.Market, action.Buy.HasValue)) return false;
@@ -159,6 +233,21 @@ internal sealed partial class InterfacePreview
         if (rows.Skip(1).Any(row => row.TotalCash + adjustment < 0)) return false;
         circuitRows = rows.Skip(1).Select(row => row with { TotalCash = row.TotalCash + adjustment }).ToList();
         return true;
+    }
+
+    /**
+        <summary>Checks the quote for a scheduled sale on a later visit to the same market.</summary>
+    */
+    private static bool UnchangedReturnSale(TradePlanner.CircuitInput previous, TradePlanner.CircuitInput current,
+        TradePlanner.TradeRow row)
+    {
+        if (!row.RankedProceeds.HasValue || row.StopIndex >= current.Stops.Count) return false;
+        var oldStop = previous.Stops[row.StopIndex];
+        var newStop = current.Stops[row.StopIndex];
+        var oldPrices = oldStop.LivePrices ?? oldStop.Prices;
+        var newPrices = newStop.LivePrices ?? newStop.Prices;
+        return oldPrices != null && newPrices != null && oldPrices.TryGetValue(row.GoodsId, out var oldPrice) &&
+            newPrices.TryGetValue(row.GoodsId, out var newPrice) && oldPrice == newPrice;
     }
 
     private static int CargoUnits(TradePlanner.CircuitInput input, string good) =>
@@ -173,6 +262,8 @@ internal sealed partial class InterfacePreview
     {
         if (left == null || left.Day != right.Day || left.MarketStockLifetime != right.MarketStockLifetime ||
             left.Stops.Count != right.Stops.Count) return false;
+        if (!SameMarketData(left.DeparturePurchases, right.DeparturePurchases, tradedGood)) return false;
+        if (!SameMarketData(left.DepartureSalePrices, right.DepartureSalePrices, tradedGood)) return false;
         if (tradedGood == null && (left.Cash != right.Cash || left.FreeSlots != right.FreeSlots)) return false;
         if (suppliesPurchased)
         {

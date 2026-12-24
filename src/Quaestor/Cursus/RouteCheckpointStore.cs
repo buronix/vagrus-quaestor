@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace VagrusQuaestor;
 
@@ -25,7 +26,22 @@ internal sealed partial class RouteCheckpointStore
         public string PendingDeparture { get; set; }
         public string ListId { get; set; }
         public int? ListRevision { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public TradeVisit Trades { get; set; }
     }
+
+    /** <summary>Confirmed transactions tied to a single settlement visit and exact native checkpoint.</summary> */
+    internal sealed class TradeVisit
+    {
+        public string Market { get; set; }
+        public int Day { get; set; }
+        public Dictionary<string, VisitPurchase> Purchases { get; set; } = new();
+        public Dictionary<string, decimal> Sales { get; set; } = new();
+
+        internal bool Matches(string market, int day) => Market == market && Day == day;
+    }
+
+    internal readonly record struct VisitPurchase(int Units, decimal UnitCost, int Remaining);
 
     private readonly string directory;
     private readonly object gate = new();
@@ -82,7 +98,8 @@ internal sealed partial class RouteCheckpointStore
                     Loop = checkpoint.Loop,
                     PendingDeparture = checkpoint.PendingDeparture,
                     ListId = checkpoint.ListId,
-                    ListRevision = checkpoint.ListRevision
+                    ListRevision = checkpoint.ListRevision,
+                    Trades = checkpoint.Trades
                 };
                 File.WriteAllText(temporary, JsonSerializer.Serialize(current));
                 File.Move(temporary, path, true);
@@ -139,8 +156,26 @@ internal sealed partial class RouteCheckpointStore
             Loop = loop,
             PendingDeparture = pending,
             ListId = listId,
-            ListRevision = revision
+            ListRevision = revision,
+            Trades = ReadTrades(root)
         };
+    }
+
+    /** <summary>Reads optional transaction evidence while keeping legacy route checkpoints compatible.</summary> */
+    private static TradeVisit ReadTrades(JsonElement root)
+    {
+        if (!root.TryGetProperty(nameof(Checkpoint.Trades), out var value) || value.ValueKind != JsonValueKind.Object) return null;
+        try
+        {
+            var trades = value.Deserialize<TradeVisit>();
+            if (trades == null || string.IsNullOrWhiteSpace(trades.Market) || trades.Day < 0 ||
+                trades.Purchases == null || trades.Sales == null ||
+                trades.Purchases.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value.Units <= 0 ||
+                    item.Value.UnitCost <= 0 || item.Value.Remaining < 0) ||
+                trades.Sales.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value <= 0)) return null;
+            return trades;
+        }
+        catch (JsonException) { return null; }
     }
 
     private static bool IsFingerprint(string value) => value.Length == 64 && value.All(Uri.IsHexDigit);

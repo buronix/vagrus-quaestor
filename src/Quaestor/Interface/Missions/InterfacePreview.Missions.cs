@@ -22,8 +22,10 @@ internal sealed partial class InterfacePreview
 
     private readonly record struct MissionLink(string JournalId, IntPtr Task);
     private readonly record struct MissionSite(string Location, MissionLink Mission, MissionLink Objective, string Title,
-        string Detail, string Region = null, int Chapter = 0, int Order = 0, string ChapterContext = null);
-    private readonly record struct MissionsRow(string Location, long? Movement, string Title, string Detail, MissionLink Link);
+        string Detail, string Region = null, int Chapter = 0, int Order = 0, string ChapterContext = null, bool NamedSearchArea = false,
+        IntPtr JournalPointer = default, IntPtr ChapterPointer = default);
+    private readonly record struct MissionsRow(string Location, long? Movement, string Title, string Detail, MissionLink Link,
+        int? DueIn = null, IntPtr DeadlineMission = default);
 
     private sealed class PendingJournalSelection
     {
@@ -46,6 +48,7 @@ internal sealed partial class InterfacePreview
         missionsStatus = Label(missionsPage, "", 15, Blue);
         Place(missionsStatus.rectTransform, 0, 1, 1, 1, 16, -28, -16, 0);
         missionsRows = Scroll(missionsPage, 34, 16, 0, out missionsScroll);
+        BuildMissionDeadlineTooltip();
         SetVisible(missionsPage, false);
     }
 
@@ -55,6 +58,7 @@ internal sealed partial class InterfacePreview
         nextMissionsRefresh = Time.unscaledTime + 3;
         try
         {
+            RefreshMissionDeadlines();
             var sites = ReadMissionSites();
             var travel = ReadMarketTravel();
             string local = CurrentActionMarket();
@@ -81,7 +85,7 @@ internal sealed partial class InterfacePreview
             }
             foreach (var area in sites.Where(site => site.Region != null)
                          .GroupBy(site => site.Region).OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase))
-                AddMissionGroup(rows, area, null, null, $"Region · {area.Key}");
+                AddMissionGroup(rows, area, null, null, $"{(area.All(site => site.NamedSearchArea) ? "Search area" : "Region")} · {area.Key}");
             AddMissionGroup(rows, sites.Where(site => site.Location == null && site.Region == null), null, null, "No known location");
             missionsStatus.text = rows.Count == 0 ? "No active mission objectives." : "";
             RenderMissions(rows);
@@ -103,15 +107,31 @@ internal sealed partial class InterfacePreview
         if (missionObjectiveText == null) ReadMissionLocationNames();
         var journals = Journal.pool?.ToArray();
         var journalIds = traceMissionsSnapshot ? new Dictionary<IntPtr, (string Id, Journal Entry)>() : null;
+        var objectives = new List<(string Id, Journal Entry, string Description, IReadOnlyList<MissionObjectiveText.InstructionLocation> Instructions)>();
+        var recipients = new Dictionary<MissionObjectiveText.Handoff, HashSet<string>>();
         for (int i = 0; journals != null && i < journals.Length; i++)
         {
             try
             {
                 var pair = journals[i];
                 if (journalIds != null && pair.Value != null) journalIds[pair.Value.Pointer] = (pair.Key, pair.Value);
-                AddJournalSite(sites, pair.Key, pair.Value);
+                if (string.IsNullOrEmpty(pair.Key) || !IsVisibleObjective(pair.Value)) continue;
+                string description = pair.Value.GetDescription();
+                var instructions = missionObjectiveText.Locations(description);
+                objectives.Add((pair.Key, pair.Value, description, instructions));
+                foreach (var instruction in instructions)
+                {
+                    if (instruction.Alternative || instruction.Recipient is not { } recipient || instruction.RecipientDestination == null) continue;
+                    if (!recipients.TryGetValue(recipient, out var destinations)) recipients[recipient] = destinations = new();
+                    destinations.Add(instruction.RecipientDestination);
+                }
             }
             catch (Exception error) { ReportInterfaceReadError("reading a Journal objective", error); }
+        }
+        foreach (var (id, entry, description, instructions) in objectives)
+        {
+            try { AddJournalSite(sites, id, entry, description, instructions, recipients); }
+            catch (Exception error) { ReportInterfaceReadError("resolving a Journal objective", error); }
         }
         var tasks = caravan.taskHolder?.instances;
         for (int i = 0; tasks != null && i < tasks.Count; i++)
@@ -160,9 +180,10 @@ internal sealed partial class InterfacePreview
     /**
         <summary>Associates an active Journal chapter with explicitly resolved locations or broader regions.</summary>
     */
-    private void AddJournalSite(List<MissionSite> sites, string id, Journal entry)
+    private void AddJournalSite(List<MissionSite> sites, string id, Journal entry, string description,
+        IReadOnlyList<MissionObjectiveText.InstructionLocation> instructions,
+        IReadOnlyDictionary<MissionObjectiveText.Handoff, HashSet<string>> recipients)
     {
-        if (!IsVisibleObjective(entry) || string.IsNullOrEmpty(id)) return;
         var mission = entry.GetLevel1Journal() ?? entry;
         if (mission.IsHidden()) return;
         string title = mission.GetTitle();
@@ -170,19 +191,19 @@ internal sealed partial class InterfacePreview
 
         var (chapter, chapterEntry) = ReadMissionChapter(mission, entry);
         string exactNode = FixedLocation(entry.marker);
-        string description = entry.GetDescription();
-        var instructions = missionObjectiveText.Locations(description);
         bool hasActiveChildren = HasActiveJournalDescendant(entry, 0);
         bool searchArea = IsSearchArea(entry.marker);
         var link = new MissionSite(null, new MissionLink(null, mission.Pointer), new MissionLink(id, IntPtr.Zero),
-            title, null, Chapter: chapter, Order: entry.order);
+            title, null, Chapter: chapter, Order: entry.order, JournalPointer: entry.Pointer,
+            ChapterPointer: chapterEntry?.Pointer ?? IntPtr.Zero);
 
         foreach (var instruction in instructions)
         {
+            string detail = instruction.Alternative ? "Alternative · " + instruction.Detail : instruction.Detail;
             if (instruction.Destination != null)
-                AddAtLocation(instruction.Destination, instruction.Detail);
+                AddAtLocation(instruction.Destination, detail);
             else if (!hasActiveChildren || exactNode != null || missionRegionText.Destinations(instruction.Detail).Count > 0)
-                AddUndetermined(instruction.Detail);
+                AddUndetermined(instruction.Detail, instruction);
         }
         if (instructions.Count == 0 && !hasActiveChildren)
             AddUndetermined(MissionObjectiveText.Clean(description));
@@ -200,12 +221,20 @@ internal sealed partial class InterfacePreview
             sites.Add(link with { Location = destination, Detail = detail, ChapterContext = context });
         }
 
-        void AddUndetermined(string detail)
+        void AddUndetermined(string detail, MissionObjectiveText.InstructionLocation instruction = default)
         {
             var namedRegions = missionRegionText.Destinations(detail);
-            string destination = exactNode ?? (!searchArea && namedRegions.Count == 0 &&
+            string destination = (!instruction.Alternative ? exactNode : null) ?? (!instruction.Alternative && !searchArea && namedRegions.Count == 0 &&
                 instructions.All(instruction => instruction.Destination == null)
                 ? FixedLocation(chapterEntry?.marker) : null);
+            if (destination == null && !instruction.Alternative && !searchArea && namedRegions.Count == 0)
+            {
+                destination = MissionObjectiveText.DeliveryDestination(instruction, recipients);
+                if (destination == null && chapterEntry != null && chapterEntry.Pointer != entry.Pointer &&
+                    (chapterEntry.IsAssigned() || chapterEntry.IsReady()))
+                    destination = missionObjectiveText.ChapterVenue(detail, chapterEntry.GetDescription());
+            }
+            if (instruction.Alternative) detail = "Alternative · " + detail;
             if (destination != null)
             {
                 AddAtLocation(destination, detail);
@@ -221,7 +250,15 @@ internal sealed partial class InterfacePreview
                 if (matching.Count > 0) regions = matching.ToArray();
             }
 
-            if (searchArea) detail = string.IsNullOrEmpty(detail) ? "Search area" : detail + " · Search area";
+            if (searchArea)
+            {
+                detail = string.IsNullOrEmpty(detail) ? "Search area" : detail + " · Search area";
+                if (regions.Length == 0 && MissionObjectiveText.NamedCampArea(description) is { Length: > 0 } area)
+                {
+                    sites.Add(link with { Region = area, Detail = detail, NamedSearchArea = true });
+                    return;
+                }
+            }
             if (regions.Length == 0) sites.Add(link with { Detail = detail });
             else foreach (string region in regions) sites.Add(link with { Region = region, Detail = detail });
         }
@@ -346,7 +383,7 @@ internal sealed partial class InterfacePreview
     private static string FixedMissionNode(JournalMarker marker) => marker?.type == JournalMarkerType.Fix && !IsSearchArea(marker)
         ? marker.node?.GetUID() : null;
 
-    private static void AddMissionGroup(List<MissionsRow> rows, IEnumerable<MissionSite> sites, string location, long? movement,
+    private void AddMissionGroup(List<MissionsRow> rows, IEnumerable<MissionSite> sites, string location, long? movement,
         string heading = null)
     {
         int groupStart = rows.Count;
@@ -366,7 +403,16 @@ internal sealed partial class InterfacePreview
                 if (!string.IsNullOrWhiteSpace(site.Detail) && !details.Contains(site.Detail)) details.Add(site.Detail);
             }
             string title = first.Chapter > 0 ? $"{first.Title} · Ch{first.Chapter}" : first.Title;
-            rows.Add(new MissionsRow(location, movement, title, string.Join("\n", details), ordered.Last().Objective));
+            int? dueIn = null;
+            if (missionDeadlines.Count > 0)
+            {
+                int due = missionDeadlines.Where(deadline =>
+                    ordered.Any(site => deadline.Journal == site.JournalPointer || deadline.Journal == site.ChapterPointer ||
+                        (deadline.Journal == deadline.RootJournal && deadline.RootJournal == site.Mission.Task)))
+                    .Select(deadline => deadline.Due).DefaultIfEmpty().Min();
+                if (due >= missionDeadlineDay && missionDeadlineDay > 0) dueIn = due - missionDeadlineDay;
+            }
+            rows.Add(new MissionsRow(location, movement, title, string.Join("\n", details), ordered.Last().Objective, dueIn, first.Mission.Task));
         }
         if (rows.Count > groupStart)
             rows.Insert(groupStart, new MissionsRow(location, movement, heading, null, default));
@@ -377,6 +423,7 @@ internal sealed partial class InterfacePreview
         if (displayedMissions != null && displayedMissions.SequenceEqual(rows)) return;
         bool fromTop = resetTradeScroll || displayedMissions == null || missionsRows.anchoredPosition.y <= 0;
         float scrollPosition = fromTop ? 1 : missionsScroll.verticalNormalizedPosition;
+        deadlineButtons.Clear();
         ClearMarketRows(missionsRows);
         int offset = 0;
         foreach (var item in rows)
@@ -386,27 +433,48 @@ internal sealed partial class InterfacePreview
                 OutlinedRow(missionsRows, "Mission objective");
             string title = heading && item.Title == null ? MissionLocationName(item.Location) : item.Title;
             if (heading && item.Movement is long mp) title += $" · {mp} MP";
+            if (item.DueIn is int days)
+            {
+                var color = MissionDeadlineRules.Urgency(days) switch
+                {
+                    MissionDeadlineRules.DeadlineUrgency.Urgent => Red,
+                    MissionDeadlineRules.DeadlineUrgency.Approaching => Amber,
+                    _ => Green
+                };
+                title += $" · <color=#{ColorUtility.ToHtmlStringRGB(color)}>Due in {days}d</color>";
+            }
+            float actionSpace = 8;
+            if (!heading)
+            {
+                var journal = Button(row, "Open Journal", () => OpenRouteMission(item.Link));
+                actionSpace += FitActionButton(journal, "Open Journal", 17, 28, actionSpace);
+                if (item.DueIn.HasValue)
+                {
+                    const string extendLabel = "Extend +30d";
+                    actionSpace += 5;
+                    var extend = Button(row, extendLabel, () => ConfirmMissionDeadlineExtension(item.DeadlineMission));
+                    actionSpace += FitActionButton(extend, extendLabel, 17, 28, actionSpace);
+                    deadlineButtons.Add(extend);
+                }
+                actionSpace += 8;
+            }
             var label = Label(row, title, 17, heading ? Blue : Ink);
-            Place(label.rectTransform, 0, 1, heading ? 1 : .79f, 1, 12, -30, -8, 0);
+            Place(label.rectTransform, 0, 1, 1, 1, 12, -30, -actionSpace, 0);
             int height = heading ? 32 : 34;
             if (!heading)
             {
                 int textOffset = 30;
                 AddDescription(item.Detail, Ink);
                 height = textOffset + 4;
-                var button = Button(row, "Open Journal", () => OpenRouteMission(item.Link));
-                Place(button, .80f, .5f, 1, .5f, 3, -15, -6, 15);
-                FillLabel(button, "Open Journal");
-
                 void AddDescription(string text, Color color)
                 {
                     if (string.IsNullOrEmpty(text)) return;
                     var description = Label(row, text, 13, color);
                     description.enableWordWrapping = true;
-                    float width = missionsRows.rect.width > 40 ? missionsRows.rect.width * .79f - 20 : 620;
+                    float width = missionsRows.rect.width > 40 ? Mathf.Max(40, missionsRows.rect.width - actionSpace - 12) : 620;
                     int lineHeight = Mathf.Max(20,
                         Mathf.CeilToInt(description.GetPreferredValues(text, width, float.PositiveInfinity).y) + 2);
-                    Place(description.rectTransform, 0, 1, .79f, 1, 12, -textOffset - lineHeight, -8, -textOffset);
+                    Place(description.rectTransform, 0, 1, 1, 1, 12, -textOffset - lineHeight, -actionSpace, -textOffset);
                     textOffset += lineHeight;
                 }
             }

@@ -156,7 +156,7 @@ internal sealed partial class InterfacePreview
             buy.Owner.QtyBuyCallBack();
             int change = caravan.GetMoney() - before;
             buy.Bought = change < 0;
-            if (buy.Bought) RecordPlannedTrade(buy.Market, buy.Product.Id, quantity, change);
+            if (buy.Bought) RecordPlannedTrade(buy.Market, buy.Product.Id, quantity, change, Math.Max(0, buy.InitialQuantity - quantity));
             log.LogInfo($"QUAESTOR_LOCAL_BUY confirmed goods={buy.Product.Id} units={quantity} debit={-change}");
         }
         catch (Exception error) { ReportInterfaceReadError("confirming direct buy", error); }

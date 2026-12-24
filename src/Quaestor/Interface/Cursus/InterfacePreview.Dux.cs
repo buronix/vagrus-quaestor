@@ -17,7 +17,7 @@ internal sealed partial class InterfacePreview
     {
         try
         {
-            if (!ReadDuxIntegration()) return;
+            if (!ReadMenuToggle("DuxIntegration")) return;
             var chainloader = IL2CPPChainloader.Instance;
             object plugin = null;
             if (chainloader != null && chainloader.Plugins.TryGetValue("local.vagrus.route-navigator.diagnostics", out var dux))
@@ -44,14 +44,14 @@ internal sealed partial class InterfacePreview
     /**
         <summary>Reads the current user setting from the optional Mod Configuration Menu configuration.</summary>
     */
-    private static bool ReadDuxIntegration()
+    private static bool ReadMenuToggle(string key)
     {
         string path = Path.Combine(Paths.GameRootPath, "Mods", "VagrusQuaestor", "settings.cfg");
         if (!File.Exists(path)) return false;
         foreach (string line in File.ReadLines(path))
         {
             int equals = line.IndexOf('=');
-            if (equals > 0 && line[..equals].Trim().Equals("DuxIntegration", StringComparison.OrdinalIgnoreCase))
+            if (equals > 0 && line[..equals].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
                 return bool.TryParse(line[(equals + 1)..].Trim(), out bool enabled) && enabled;
         }
         return false;

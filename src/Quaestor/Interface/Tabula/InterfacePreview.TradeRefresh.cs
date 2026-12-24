@@ -219,6 +219,8 @@ internal sealed partial class InterfacePreview
     private void ClearTradeRefresh()
     {
         ForgetCircuit();
+        visitPurchases.Clear();
+        visitSales.Clear();
         circuitMarketHistory.Clear();
         provisions = default;
         ClearDirectSale();

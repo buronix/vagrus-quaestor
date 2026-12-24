@@ -25,6 +25,8 @@ internal sealed partial class InterfacePreview
                 input.Cash,
                 input.FreeSlots,
                 input.MarketStockLifetime,
+                input.DeparturePurchases,
+                input.DepartureSalePrices,
                 input.Provisions,
                 input.Cargo,
                 input.Stops,

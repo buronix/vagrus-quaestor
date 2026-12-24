@@ -120,7 +120,9 @@ Tabula can recommend contracts that fit your route and remaining cargo space. Ac
 
 ### Missions — Journal objectives
 
-Review active Journal objectives grouped by settlements and discovered points of interest such as towers, ruins and forts, including destinations outside the route. Objectives spanning multiple locations can appear at the places they concern. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
+**Missions Show Deadlines** is off by default in the Mod Configuration Menu. It shows confirmed Journal deadlines by urgency. **Extend +30d** appears beside **Open Journal** on eligible rows. Confirming an extension **changes gameplay** by adding 30 days to the confirmed deadlines of the selected Journal mission. The change persists when you save the game.
+
+Review active Journal objectives grouped by settlements and discovered points of interest such as towers, ruins and forts, including destinations outside the route. Objectives spanning multiple locations can appear at the places they concern. Quaestor labels alternative destinations and groups acquisition and delivery instructions by their respective locations. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
 
 <img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png" width="800" alt="Journal objectives grouped by settlement">
 

@@ -77,8 +77,11 @@ internal sealed partial class InterfacePreview
             };
             var routeDays = stops.GroupBy(stop => stop.MarketId).ToDictionary(group => group.Key, group => group.First().Days);
             var offers = ReadCircuitOffers(factions, routeDays, space);
+            UpdateTradeVisit();
             var input = space.Free is int free ? new TradePlanner.CircuitInput(cargo, stops, free, cash, contracts,
-                offers, day, provisions, MarketTweak.GenerateMarketAfterDays) : null;
+                offers, day, provisions, MarketTweak.GenerateMarketAfterDays,
+                visitPurchases.ToDictionary(item => item.Key, item => new TradePlanner.PurchaseReceipt(item.Value.UnitCost, item.Value.Remaining)),
+                new Dictionary<string, decimal>(visitSales)) : null;
             var recommendations = GetCircuitRows(input, cargo, stops, space.Free, cash, contracts, day, out var result, out int offRoute);
             if (result != TabulaResult.Ready)
             {

@@ -118,7 +118,9 @@ When accepting faction deliveries through Quaestorium, the game's native confirm
 
 ### Missions
 
-See active Journal objectives grouped by the relevant settlements on your itinerary, known destinations outside it, and discovered points of interest such as towers, ruins and forts. Objectives spanning multiple locations can appear at the places they concern. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
+See active Journal objectives grouped by the relevant settlements on your itinerary, known destinations outside it, and discovered points of interest such as towers, ruins and forts. Objectives spanning multiple locations can appear at the places they concern. Quaestor labels alternative destinations and groups acquisition and delivery instructions by their respective locations. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
+
+**Missions Show Deadlines** is off by default in the Mod Configuration Menu. Confirmed Journal deadlines appear in green above 30 days, amber from 8 to 30 days and red at 7 days or fewer. **Extend +30d** appears beside **Open Journal** on eligible rows. Confirming an extension **changes gameplay** by adding 30 days to the confirmed deadlines of the selected Journal mission. The extension takes effect immediately and persists the next time you save the game.
 
 ![Journal objectives grouped by settlement, including destinations outside the current route](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png)
 
