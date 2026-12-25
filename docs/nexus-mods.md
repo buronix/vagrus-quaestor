@@ -2,13 +2,13 @@
 
 ## Short description
 
-Plan caravan routes, compare markets, and track faction deliveries and Journal objectives. Enable Missions Show Deadlines in the Mod Configuration Menu to see confirmed deadlines and optionally extend eligible missions by 30 days.
+Build a caravan route, find trades and faction deliveries that fit it, and see where Journal objectives lead. Turn on Missions Show Deadlines in the Mod Configuration Menu to see which missions are about to expire and add 30 days if needed.
 
 ## Full description
 
-The Roman quaestor was entrusted with public finances. In the Riven Realms, every comitatus has its own treasury to manage. Make the most of each journey across the Riven Realms. Quaestor combines a saved itinerary with trade recommendations, market comparisons and mission information so you can plan your caravan's business between settlements.
+The Roman quaestor managed public finances. In the Riven Realms, that work starts with your own caravan. Pick the settlements you want to visit and Quaestor uses your itinerary to suggest trades and deliveries, compare market prices and show which Journal objectives you can tackle along the way.
 
-Enable **Missions Show Deadlines** in the Mod Configuration Menu to display confirmed Journal deadlines and use **Extend +30d** on eligible missions.
+Use the optional **Missions Show Deadlines** setting to see how much time you have left on missions that can expire, and add 30 days to an eligible mission when you need more time.
 
 [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest)
 
@@ -122,13 +122,24 @@ Tabula can recommend contracts that fit your route and remaining cargo space. Ac
 
 ### Missions — Journal objectives
 
-**Missions Show Deadlines** is off by default in the Mod Configuration Menu. It shows confirmed Journal deadlines by urgency. **Extend +30d** appears beside **Open Journal** on eligible rows. Confirming an extension **changes gameplay** by adding 30 days to the confirmed deadlines of the selected Journal mission. The change persists when you save the game.
-
-Review active Journal objectives grouped by settlements and discovered points of interest such as towers, ruins and forts, including destinations outside the route. Objectives spanning multiple locations can appear at the places they concern. Quaestor labels alternative destinations and groups acquisition and delivery instructions by their respective locations. Search areas and unresolved objectives have their own groups. Open the corresponding native Journal entry for details.
+Check the **Missions** tab before moving on to see which active Journal objectives you can tackle at each stop. It also lists known destinations outside your route, including towers, ruins and forts. If you have to pick something up in one place and deliver it in another, each step appears where it belongs. Alternative destinations are marked, and broad searches are grouped by area. Use **Open Journal** to read the full objective.
 
 <img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png" width="800" alt="Journal objectives grouped by settlement">
 
 *Journal objectives grouped by settlement.*
+
+**Missions Show Deadlines** is an optional setting for missions that can expire. Turn it on when you want to check how much time is left before deciding whether to make a detour.
+
+<details>
+<summary>Missions Show Deadlines and Extend +30d (contains a quest spoiler)</summary>
+
+1. **Turn it on.** With the Mod Configuration Menu installed, go to **Options → Mods → Vagrus Quaestor** and enable **Missions Show Deadlines**. The setting is off by default.
+2. **Read the countdown in Missions.** A row like **Due in 11d** means the mission has 11 in-game days left. The label is green above 30 days, amber from 8 to 30 and red at 7 days or fewer.
+3. **Choose whether to extend it.** On an eligible row, **Extend +30d** sits beside **Open Journal**. Confirming it **changes gameplay** by giving that mission 30 more in-game days before it expires. A story wait, such as waiting for armour to be forged, keeps its own timing. Your next game save records the extension.
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions-deadlines.png" width="800" alt="Missions tab highlighting an amber Due in 11d countdown and the Extend +30d button beside Open Journal">
+
+</details>
 
 ### Optional Dux integration
 
