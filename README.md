@@ -4,6 +4,8 @@
 
 Plan a trade route in **Vagrus – The Riven Realms** and get a personalised trading plan that recommends what to buy, where to sell, and which faction deliveries fit into your journey.
 
+Track Journal objectives along your route. Turn on **Missions Show Deadlines** in the **Mod Configuration Menu** to see confirmed expiry dates and optionally extend an eligible mission by 30 days.
+
 *Quaestor*, inspired by the Roman magistrate entrusted with public finances. In the Riven Realms, every comitatus has its own treasury to manage. Quaestor brings that role to your caravan, helping you plan its commerce and make the most of each journey.
 
 [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest) · [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29)

@@ -2,11 +2,13 @@
 
 ## Short description
 
-Choose where your comitatus travels and get a trading plan for the journey. Quaestor recommends what to buy and where to sell, compares market prices, tracks cargo and faction deliveries, and groups Journal objectives along your route.
+Plan caravan routes, compare markets, and track faction deliveries and Journal objectives. Enable Missions Show Deadlines in the Mod Configuration Menu to see confirmed deadlines and optionally extend eligible missions by 30 days.
 
 ## Full description
 
 The Roman quaestor was entrusted with public finances. In the Riven Realms, every comitatus has its own treasury to manage. Make the most of each journey across the Riven Realms. Quaestor combines a saved itinerary with trade recommendations, market comparisons and mission information so you can plan your caravan's business between settlements.
+
+Enable **Missions Show Deadlines** in the Mod Configuration Menu to display confirmed Journal deadlines and use **Extend +30d** on eligible missions.
 
 [Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/29) · [GitHub repository and illustrated README](https://github.com/buronix/vagrus-quaestor) · [Latest release](https://github.com/buronix/vagrus-quaestor/releases/latest)
 
