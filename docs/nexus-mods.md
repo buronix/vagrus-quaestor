@@ -151,12 +151,12 @@ With [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 
 
 ### Requirements and installation
 
-- **Required:** [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.38.1 or later.
+- **Required:** [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.39.5 or later.
 - **Optional:** [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5) for in-game settings.
 - **Optional:** [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 or later for automatic departure routing when enabled.
 
-1. Install Vagrus Mod Framework following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Quaestor.
-2. Launch Vagrus once with the framework installed, then close the game.
+1. Install or update to Vagrus Mod Framework 1.39.5 or later. It supplies the BepInEx 6 Unity IL2CPP setup used by Quaestor.
+2. Launch Vagrus once and wait at the main menu if BepInEx is generating its interop assemblies. Then close the game.
 3. Extract the Quaestor ZIP next to Vagrus.exe.
 4. Load a campaign and use the road and abacus HUD icons to open Cursus and Quaestorium.
 

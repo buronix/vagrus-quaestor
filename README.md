@@ -150,11 +150,11 @@ With [Vagrus Dux](https://github.com/buronix/vagrus-dux) 0.7.1 or later installe
 
 ## Requirements and installation
 
-- Vagrus – The Riven Realms and [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) by Krugmods (tested setup 1.38.1).
+- Vagrus – The Riven Realms and [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.39.5 or later by Krugmods.
 - Windows x64, BepInEx 6 for Unity IL2CPP as provided by the supported framework setup.
 - Optional: Mod Configuration Menu and Dux.
 
-1. Install the framework following its instructions and launch Vagrus once to generate the interop assemblies.
+1. Install or update to Vagrus Mod Framework 1.39.5 or later. Launch Vagrus once and wait at the main menu if BepInEx is generating its interop assemblies.
 2. Close Vagrus.
 3. Download the latest release ZIP and extract it next to `Vagrus.exe`.
 4. Load a campaign and use the road and abacus icons on the HUD to open Cursus and Quaestorium.
