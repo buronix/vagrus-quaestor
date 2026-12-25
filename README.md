@@ -12,6 +12,10 @@ See which Journal objectives you can tackle at each stop. The optional **Mission
 
 ## Getting started
 
+Look in the upper-right corner of the campaign screen, just to the left of the calendar. The abacus opens **Quaestorium**, and the road icon immediately to its right opens **Cursus**.
+
+<img src="https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/cursus-quaestorium-buttons.png" width="640" alt="Campaign HUD with the Quaestorium abacus on the left and the Cursus road icon on the right, beside the calendar">
+
 1. Open **Cursus** using the road icon and create an itinerary of the settlements you want to visit.
 2. Open **Quaestorium** using the abacus icon. Tabula turns that itinerary into a trade and delivery plan using your current cargo and treasury.
 3. Follow the recommendations you like using the game's own controls. Browse Market for other deals, Faction Missions for transport contracts and Missions for your Journal objectives.
