@@ -1,10 +1,17 @@
 {
   "format": 1,
   "name": "Vagrus Quaestor",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "file": "settings.cfg",
   "apply": "live",
   "settings": [
+    {
+      "key": "CheatConciliator",
+      "type": "bool",
+      "label": "Cheat: Conciliator",
+      "tooltip": "Show the Conciliator tab. Bribe a faction for 50 Bross to gain up to 100 reputation. This is a cheat that changes gameplay and is recorded the next time you save.",
+      "default": false
+    },
     {
       "key": "DuxIntegration",
       "type": "bool",

@@ -25,7 +25,7 @@ internal sealed partial class InterfacePreview
         string Detail, string Region = null, int Chapter = 0, int Order = 0, string ChapterContext = null, bool NamedSearchArea = false,
         IntPtr JournalPointer = default, IntPtr ChapterPointer = default);
     private readonly record struct MissionsRow(string Location, long? Movement, string Title, string Detail, MissionLink Link,
-        int? DueIn = null, IntPtr DeadlineMission = default);
+        int? DueIn = null, IntPtr DeadlineMission = default, int? WaitDays = null);
 
     private sealed class PendingJournalSelection
     {
@@ -58,7 +58,7 @@ internal sealed partial class InterfacePreview
         nextMissionsRefresh = Time.unscaledTime + 3;
         try
         {
-            RefreshMissionDeadlines();
+            RefreshMissionTimers();
             var sites = ReadMissionSites();
             var travel = ReadMarketTravel();
             string local = CurrentActionMarket();
@@ -410,9 +410,16 @@ internal sealed partial class InterfacePreview
                     ordered.Any(site => deadline.Journal == site.JournalPointer || deadline.Journal == site.ChapterPointer ||
                         (deadline.Journal == deadline.RootJournal && deadline.RootJournal == site.Mission.Task)))
                     .Select(deadline => deadline.Due).DefaultIfEmpty().Min();
-                if (due >= missionDeadlineDay && missionDeadlineDay > 0) dueIn = due - missionDeadlineDay;
+                if (due >= missionTimerDay && missionTimerDay > 0) dueIn = due - missionTimerDay;
             }
-            rows.Add(new MissionsRow(location, movement, title, string.Join("\n", details), ordered.Last().Objective, dueIn, first.Mission.Task));
+            int? waitDays = null;
+            foreach (var site in ordered)
+            {
+                if (missionWaitDays.TryGetValue(site.JournalPointer, out int objectiveWait) &&
+                    (!waitDays.HasValue || objectiveWait < waitDays.Value)) waitDays = objectiveWait;
+            }
+            rows.Add(new MissionsRow(location, movement, title, string.Join("\n", details), ordered.Last().Objective,
+                dueIn, first.Mission.Task, waitDays));
         }
         if (rows.Count > groupStart)
             rows.Insert(groupStart, new MissionsRow(location, movement, heading, null, default));
@@ -442,6 +449,11 @@ internal sealed partial class InterfacePreview
                     _ => Green
                 };
                 title += $" · <color=#{ColorUtility.ToHtmlStringRGB(color)}>Due in {days}d</color>";
+            }
+            if (item.WaitDays is int wait)
+            {
+                var color = MissionWaitRules.IsNearCompletion(wait) ? Green : Amber;
+                title += $" · <color=#{ColorUtility.ToHtmlStringRGB(color)}>Wait for {wait} {(wait == 1 ? "day" : "days")}</color>";
             }
             float actionSpace = 8;
             if (!heading)

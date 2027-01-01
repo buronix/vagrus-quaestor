@@ -332,12 +332,12 @@ internal sealed partial class InterfacePreview
         });
     }
 
-    private RectTransform OpenRoutePrompt(string title)
+    private RectTransform OpenRoutePrompt(string title, float halfHeight = 108)
     {
         CloseOverlay(ref routePrompt);
         routePrompt = RouteOverlay("Cursus dialog", false, null);
         var box = Rect("Dialog", routePrompt);
-        Place(box, .5f, .5f, .5f, .5f, -250, -108, 250, 108);
+        Place(box, .5f, .5f, .5f, .5f, -250, -halfHeight, 250, halfHeight);
         var paper = Parchment(box);
         Header(paper, title, () => CloseOverlay(ref routePrompt));
         return paper;
@@ -389,12 +389,19 @@ internal sealed partial class InterfacePreview
         field.ActivateInputField();
     }
 
-    private void OpenRouteConfirmation(string title, string message, Action yes, Action no)
+    private void OpenRouteConfirmation(string title, string message, Action yes, Action no, bool richText = false)
     {
-        var paper = OpenRoutePrompt(title);
+        var paper = OpenRoutePrompt(title, richText ? 138 : 108);
         var text = Label(paper, message, 18, Ink, TextAnchor.MiddleCenter);
-        text.richText = false;
+        text.richText = richText;
         text.enableWordWrapping = true;
+        if (richText)
+        {
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 14;
+            text.fontSizeMax = 18;
+            text.overflowMode = TextOverflowModes.Overflow;
+        }
         Place(text.rectTransform, 0, 0, 1, 1, 18, 60, -18, -54);
         var confirm = Button(paper, "Yes", () => { CloseOverlay(ref routePrompt); TryRouteAction(yes); });
         Place(confirm, .5f, 0, .5f, 0, -152, 15, -8, 52);

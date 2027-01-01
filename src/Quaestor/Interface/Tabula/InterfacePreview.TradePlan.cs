@@ -43,6 +43,11 @@ internal sealed partial class InterfacePreview
         try
         {
             RefreshTradeTabs();
+            if (tradeTab == TradeTab.Conciliator)
+            {
+                RefreshConciliator();
+                return;
+            }
             if (tradeTab == TradeTab.Missions)
             {
                 RefreshMissions();

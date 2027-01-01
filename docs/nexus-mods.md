@@ -147,14 +147,16 @@ Check the **Missions** tab before moving on to see which active Journal objectiv
 
 ### Conciliator (cheat)
 
-*Preview of an upcoming release.*
+Available in Quaestor 0.6.0 and later.
 
 Enable **Cheat: Conciliator** in **Options → Mods → Vagrus Quaestor** to show the leftmost tab in Quaestorium. The setting is off by default and changes immediately in-game. Check a faction’s current reputation and standing, or use **Faction Journal** to open its native entry.
 
 **Bribe reputation** spends 50 Bross to raise reputation with the selected faction by up to 100. The tooltip and confirmation show the exact gain, including a smaller increase near the cap. This cheat changes gameplay. The next game save records the new balance and reputation.
 
 <details>
-<summary>Conciliator screenshots</summary>
+<summary>Example and screenshots</summary>
+
+In this example, paying 50 Bross raises Ahari reputation from −29 to +71. The confirmation shows the exact cost and gain before you pay.
 
 ![Conciliator faction list with current standing and the bribe tooltip](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/conciliator.png)
 

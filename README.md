@@ -126,6 +126,8 @@ When accepting faction deliveries through Quaestorium, the game's native confirm
 
 Check the **Missions** tab before moving on to see which active Journal objectives you can tackle at each stop. It also lists known destinations outside your route, including towers, ruins and forts. If you have to pick something up in one place and deliver it in another, each step appears where it belongs. Alternative destinations are marked, and broad searches are grouped by area. Use **Open Journal** to read the full objective.
 
+**Wait for X days** appears when the game has scheduled an active objective to finish after a wait. The countdown is orange above seven days and green at seven days or fewer. It appears automatically and is read-only.
+
 ![Journal objectives grouped by settlement, including destinations outside the current route](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/missions.png)
 
 *Journal objectives grouped by settlement, including destinations outside the current route.*
@@ -146,18 +148,20 @@ Check the **Missions** tab before moving on to see which active Journal objectiv
 
 ### Conciliator (cheat)
 
-*Preview of an upcoming release.*
+Available in Quaestor 0.6.0 and later.
 
 Enable **Cheat: Conciliator** in **Options → Mods → Vagrus Quaestor** to show the leftmost tab in Quaestorium. The setting is off by default and changes immediately in-game. Check a faction’s current reputation and standing, or use **Faction Journal** to open its native entry.
 
 **Bribe reputation** spends 50 Bross to raise reputation with the selected faction by up to 100. The tooltip and confirmation show the exact gain, including a smaller increase near the cap. This cheat changes gameplay. The next game save records the new balance and reputation.
 
 <details>
-<summary>Conciliator screenshots</summary>
+<summary>Example and screenshots</summary>
 
-![Conciliator faction list with current standing and the bribe tooltip](assets/screenshots/conciliator.png)
+In this example, paying 50 Bross raises Ahari reputation from −29 to +71. The confirmation shows the exact cost and gain before you pay.
 
-![Bribe confirmation showing the cost, reputation gain and gameplay warning](assets/screenshots/conciliator-confirm.png)
+![Conciliator faction list with current standing and the bribe tooltip](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/conciliator.png)
+
+![Bribe confirmation showing the cost, reputation gain and gameplay warning](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/conciliator-confirm.png)
 
 </details>
 
@@ -180,7 +184,7 @@ Market prices and distant stock are estimates drawn from observed game data. Con
 
 ### Existing campaigns and uninstallation
 
-You can install, update or remove Quaestor between game sessions in an existing campaign. Quaestor saves named itineraries and route checkpoints separately under `BepInEx/quaestor/`. It reads the native save's identity to associate the corresponding checkpoint. Installing or uninstalling the mod does not modify the native save format or its contents. Trades and missions you confirm through the game are saved normally by Vagrus.
+You can install, update or remove Quaestor between game sessions in an existing campaign. Quaestor saves named itineraries and route checkpoints separately under `BepInEx/quaestor/`. It reads the native save's identity to associate the corresponding checkpoint. Installing or uninstalling the mod does not modify the native save format or its contents. Vagrus saves confirmed campaign actions, including bribes and deadline extensions, with the rest of the campaign.
 
 To uninstall, close the game and remove `BepInEx/plugins/VagrusQuaestor/` and `Mods/VagrusQuaestor/`. Continue your existing campaign normally. Retain the separate `BepInEx/quaestor/` directory to recover your routes if you install the mod again.
 

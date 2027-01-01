@@ -190,6 +190,9 @@ internal sealed partial class InterfacePreview
                 case TradeTab.Missions:
                     SettleMissionsScroll();
                     break;
+                case TradeTab.Conciliator:
+                    ScrollToTop(conciliatorScroll);
+                    break;
                 case TradeTab.FactionMissions:
                     ScrollToTop(localOfferScroll);
                     break;

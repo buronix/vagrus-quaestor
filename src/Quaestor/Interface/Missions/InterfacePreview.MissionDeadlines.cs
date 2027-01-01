@@ -13,7 +13,8 @@ internal sealed partial class InterfacePreview
     private readonly List<RectTransform> deadlineButtons = new();
     private Game deadlineGame;
     private List<MissionDeadline> missionDeadlines = new();
-    private int missionDeadlineDay;
+    private readonly Dictionary<IntPtr, int> missionWaitDays = new();
+    private int missionTimerDay;
 
     private readonly record struct MissionDeadline(int Due, string Title, IntPtr Journal, IntPtr RootJournal,
         ScheduledEventAction Scheduled)
@@ -42,20 +43,22 @@ internal sealed partial class InterfacePreview
         SetVisible(extendDeadlinesTooltip, show);
     }
 
-    /** <summary>Reads live deadlines only while the menu option is enabled.</summary> */
-    private void RefreshMissionDeadlines()
+    /** <summary>Reads story waits and, when enabled, deadlines from the live scheduler.</summary> */
+    private void RefreshMissionTimers()
     {
-        missionDeadlineDay = Calendar.Instance?.DayStamp ?? -1;
+        missionTimerDay = Calendar.Instance?.DayStamp ?? -1;
         missionDeadlines = new List<MissionDeadline>();
+        missionWaitDays.Clear();
         try
         {
-            if (ReadMenuToggle(MissionDeadlineSetting)) missionDeadlines = ReadMissionDeadlines(missionDeadlineDay);
+            missionDeadlines = ReadMissionDeadlines(missionTimerDay, ReadMenuToggle(MissionDeadlineSetting), missionWaitDays);
         }
-        catch (Exception error) { ReportInterfaceReadError("reading mission deadlines", error); }
+        catch (Exception error) { ReportInterfaceReadError("reading mission timers", error); }
     }
 
-    /** <summary>Collects verified story failures from the live scheduler.</summary> */
-    private List<MissionDeadline> ReadMissionDeadlines(int today)
+    /** <summary>Collects verified failures and optionally reads scheduled completions of active objectives.</summary> */
+    private List<MissionDeadline> ReadMissionDeadlines(int today, bool includeDeadlines = true,
+        Dictionary<IntPtr, int> waitDays = null)
     {
         var result = new List<MissionDeadline>();
         if (today <= 0) return result;
@@ -66,10 +69,22 @@ internal sealed partial class InterfacePreview
         for (int i = 0; scheduled != null && journals != null && i < scheduled.Count; i++)
         {
             var action = scheduled[i];
-            if (action == null || !MissionDeadlineRules.IsPending(action.daystamp, today, action.fired)) continue;
+            if (action == null || action.fired || action.daystamp < today) continue;
             var journalAction = action.journalAction;
+            string journalId = journalAction?.journalID;
+            if (waitDays != null && !string.IsNullOrEmpty(journalId) &&
+                MissionWaitRules.RemainingDays(today, action.daystamp, journalAction.afterdays,
+                    journalAction.objective == JournalObjective.Completed && !journalAction.random &&
+                    !journalAction.hide && !journalAction.remove) is int remaining &&
+                journals.TryGetValue(journalId, out var waiting) && waiting != null &&
+                (waiting.IsAssigned() || waiting.IsReady()) && !IsClosedJournalBranch(waiting))
+            {
+                if (!waitDays.TryGetValue(waiting.Pointer, out int earlier) || remaining < earlier)
+                    waitDays[waiting.Pointer] = remaining;
+            }
+            if (!includeDeadlines || !MissionDeadlineRules.IsPending(action.daystamp, today)) continue;
             var variableAction = action.variableAction;
-            string id = MissionDeadlineRules.JournalTarget(journalAction?.journalID,
+            string id = MissionDeadlineRules.JournalTarget(journalId,
                 journalAction != null && journalAction.objective == JournalObjective.Failed && !journalAction.random &&
                 !journalAction.hide && !journalAction.remove, variableAction?.prop, variableAction?.value,
                 variableAction != null && variableAction.relation == SetRelation.Equal && !variableAction.random);

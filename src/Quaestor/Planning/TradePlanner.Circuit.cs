@@ -321,6 +321,8 @@ internal static partial class TradePlanner
             {
                 incumbent = ReviewDeparturePurchase(incumbent, input, mainSlots,
                     (stop, schedule) => ReplayPrefix(stop, schedule, exactSales: true), SearchContinuation, cancellation);
+                incumbent = FillDepartureSlot(incumbent, input, purchases[0],
+                    schedule => ReplayPrefix(stops.Count - 1, schedule, exactSales: true), cancellation);
             }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException)
             {

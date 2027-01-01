@@ -15,11 +15,11 @@ internal sealed partial class InterfacePreview
     /**
         <summary>Requests a native faction sprite for the current campaign interface.</summary>
     */
-    private void LoadFactionIcon(Faction faction, RawImage image)
+    private void LoadFactionIcon(Faction faction, RawImage image, float size = 24)
     {
         try
         {
-            LoadCampaignIcon(faction.iconLoader?.AssetKey, image, 24);
+            LoadCampaignIcon(faction.iconLoader?.AssetKey, image, size);
         }
         catch (Exception error) { ReportInterfaceReadError($"icon {faction.GetUID()}", error); }
     }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+### Conciliator
+
+- Add the optional Conciliator tab to Quaestorium. Enable **Cheat: Conciliator** in the Mod Configuration Menu. It starts off and applies live. The tab shows current reputation and standing for factions available in the campaign and links to their native Journal entries.
+- Pay 50 Bross for up to 100 reputation with a selected faction. The tooltip and confirmation disclose the exact gain near the cap. Confirming the bribe changes gameplay and the next save records it. The standing and native treasury display refresh after the purchase.
+
+### Missions and Tabula
+
+- Show a read-only countdown for active Journal objectives with a scheduled completion, such as waiting for a survey or an item to be crafted. The countdown is orange above seven days and green at seven or fewer. It appears independently of the optional deadline controls.
+- Tabula can fill an unused departure cargo slot with a profitable purchase that sells by the first planned buying stop. It replays the full itinerary to preserve existing orders and faction deliveries.
+
 ## 0.5.0
 
 ### Missions

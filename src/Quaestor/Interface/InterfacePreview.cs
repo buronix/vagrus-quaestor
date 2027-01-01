@@ -109,6 +109,9 @@ internal sealed partial class InterfacePreview
             CloseRouteDialogs();
             pendingMarketReview = null;
             pendingJournalSelection = null;
+            pendingFactionJournal = null;
+            displayedConciliatorFactions = null;
+            if (conciliatorStatus != null) conciliatorStatus.text = "";
             ClearMissionsReturn();
             ClearTradeRefresh();
             ClearMarketBrowse();
@@ -148,6 +151,7 @@ internal sealed partial class InterfacePreview
         ApplyLoadedRoute();
         ObserveRouteProgress();
         FinishJournalSelection();
+        FinishFactionJournalSelection();
         if (root == null) Build();
         PollTradeOfferRefresh();
         FinishMarketReview();
@@ -168,6 +172,7 @@ internal sealed partial class InterfacePreview
         SetVisible(quaestorium, quaestoriumOpen);
         UpdateSaveTooltip();
         UpdateMissionDeadlineTooltip();
+        UpdateConciliatorTooltip();
         HandleEscape();
         if (quaestoriumOpen)
         {
@@ -455,6 +460,7 @@ internal sealed partial class InterfacePreview
         BuildLocalOffers(window);
         BuildMarketPage(window);
         BuildMissionsPage(window);
+        BuildConciliatorPage(window);
         SetTradeTab(TradeTab.Tabula);
         BuildTradeRefreshBlocker();
     }
