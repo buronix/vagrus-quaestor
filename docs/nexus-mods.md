@@ -145,6 +145,23 @@ Check the **Missions** tab before moving on to see which active Journal objectiv
 
 </details>
 
+### Conciliator (cheat)
+
+*Preview of an upcoming release.*
+
+Enable **Cheat: Conciliator** in **Options → Mods → Vagrus Quaestor** to show the leftmost tab in Quaestorium. The setting is off by default and changes immediately in-game. Check a faction’s current reputation and standing, or use **Faction Journal** to open its native entry.
+
+**Bribe reputation** spends 50 Bross to raise reputation with the selected faction by up to 100. The tooltip and confirmation show the exact gain, including a smaller increase near the cap. This cheat changes gameplay. The next game save records the new balance and reputation.
+
+<details>
+<summary>Conciliator screenshots</summary>
+
+![Conciliator faction list with current standing and the bribe tooltip](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/conciliator.png)
+
+![Bribe confirmation showing the cost, reputation gain and gameplay warning](https://raw.githubusercontent.com/buronix/vagrus-quaestor/main/assets/screenshots/conciliator-confirm.png)
+
+</details>
+
 ### Optional Dux integration
 
 With [Vagrus Dux](https://www.nexusmods.com/vagrustherivenrealms/mods/28) 0.7.1 or later installed, enable the optional integration in Options → Mods → Vagrus Quaestor using the [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). When you leave a settlement, Cursus can send the next scheduled destination to Dux once. You can still choose a different destination during travel.
