@@ -55,8 +55,9 @@ internal sealed partial class InterfacePreview
             }
             var space = ReadCargoSpace();
             int cash = caravan.GetMoney();
+            var livePrices = new Dictionary<string, TradePlanner.Price>();
             var localProducts = CanBrowseMarket() && tradeTab != TradeTab.FactionMissions
-                ? ReadMarketProducts(cash, space) : null;
+                ? ReadMarketProducts(cash, space, livePrices) : null;
             if (tradeTab != TradeTab.Tabula)
             {
                 PauseCircuitSearch();
@@ -70,10 +71,10 @@ internal sealed partial class InterfacePreview
             var contracts = ReadDeliveryContracts(goods, out var factions);
             int day = Calendar.Instance?.DayStamp ?? -1;
             int marketCount = stops.Select(stop => stop.MarketId).Distinct().Count();
-            provisions = ReadProvisions(space, contracts, goods, cargo, stops);
+            provisions = ReadProvisions(space, contracts, goods, cargo, stops, localProducts);
             string local = CurrentActionMarket();
             CloseCircuit(stops, local);
-            AddCurrentStop(stops, local);
+            AddCurrentStop(stops, local, livePrices);
             if (local != null) stops[0] = stops[0] with
             {
                 Stock = localProducts?.ToDictionary(product => product.Id),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Fix Tabula estimates with Wholesale Deals enabled. Use per-unit quotes for local sales, purchases and provisions, including partial stacks.
+
 ## 0.6.0
 
 ### Conciliator

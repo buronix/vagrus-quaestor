@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Vagrus;
 
 namespace VagrusQuaestor;
 
@@ -14,7 +13,8 @@ internal sealed partial class InterfacePreview
         <summary>Creates the departure supply budget from consumption, journey estimates and current cargo capacity.</summary>
     */
     private TradePlanner.ProvisionBudget ReadProvisions(CargoSpace space, IReadOnlyList<TradePlanner.Contract> contracts,
-        Dictionary<string, Goods> goodsById, IReadOnlyList<TradePlanner.CargoLot> cargo, IReadOnlyList<TradePlanner.Stop> stops)
+        Dictionary<string, Goods> goodsById, IReadOnlyList<TradePlanner.CargoLot> cargo, IReadOnlyList<TradePlanner.Stop> stops,
+        IReadOnlyList<MarketBrowse.Product> localProducts)
     {
         string local = CurrentActionMarket();
         if (local == null) return default;
@@ -34,19 +34,15 @@ internal sealed partial class InterfacePreview
                 if (supplies.Contains(item.GoodsId)) reserved += item.Units;
         int usable = (int)Math.Max(0, caravan.GetProperty(Prop.Supplies) - reserved);
         var forecast = TradePlanner.ForecastProvisions(legs, caravan.GetProperty(Prop.TotalConsumption));
-        var products = CanBrowseMarket() ? caravan.curNode.products : null;
-        for (int i = 0; products != null && i < products.Count; i++)
+        for (int i = 0; localProducts != null && i < localProducts.Count; i++)
         {
-            var product = products[i];
-            var goods = product?.goods;
-            if (goods == null || product.category != MarketCategory.Cargo || !goods.IsSupply()) continue;
-            string id = goods.GetID();
-            if (string.IsNullOrEmpty(id)) continue;
-            goodsById.TryAdd(id, goods);
+            var product = localProducts[i];
+            if (!product.Supplies) continue;
+            string id = product.Id;
             space.PartialRoom.TryGetValue(id, out int partialRoom);
             space.MainUnits.TryGetValue(id, out int mainUnits);
-            return new TradePlanner.ProvisionBudget(destination, days, usable, forecast.Target, id, goods.qtyPerSlot,
-                Math.Max(0, product.qty), Math.Max(0, product.buyPrice), partialRoom, forecast, mainUnits);
+            return new TradePlanner.ProvisionBudget(destination, days, usable, forecast.Target, id, product.StackSize,
+                Math.Max(0, product.Stock), product.BuyPrice, partialRoom, forecast, mainUnits);
         }
         return new TradePlanner.ProvisionBudget(destination, days, usable, forecast.Target, null, 0, 0, 0, 0, forecast);
     }
@@ -79,19 +75,10 @@ internal sealed partial class InterfacePreview
         return legs;
     }
 
-    private void AddCurrentStop(List<TradePlanner.Stop> stops, string market)
+    private static void AddCurrentStop(List<TradePlanner.Stop> stops, string market,
+        Dictionary<string, TradePlanner.Price> livePrices)
     {
         if (market == null) return;
-        var livePrices = new Dictionary<string, TradePlanner.Price>();
-        var products = CanBrowseMarket() ? caravan.curNode.products : null;
-        for (int i = 0; products != null && i < products.Count; i++)
-        {
-            var product = products[i];
-            if (product == null || product.category != MarketCategory.Cargo || product.sellPrice <= 0 ||
-                !MarketUI.IsSellEnabled(product)) continue;
-            string id = product.goods?.GetID();
-            if (!string.IsNullOrEmpty(id)) livePrices.TryAdd(id, new TradePlanner.Price(product.sellPrice, 0));
-        }
         if (stops.Count != 0 && stops[0].MarketId == market)
         {
             var prices = new Dictionary<string, TradePlanner.Price>(stops[0].Prices);

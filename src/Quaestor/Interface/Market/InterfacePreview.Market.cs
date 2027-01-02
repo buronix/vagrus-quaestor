@@ -158,7 +158,8 @@ internal sealed partial class InterfacePreview
     /**
         <summary>Reads the local stock, quote and feasible purchase quantities used by the market comparison.</summary>
     */
-    private List<MarketBrowse.Product> ReadMarketProducts(int cash, CargoSpace space)
+    private List<MarketBrowse.Product> ReadMarketProducts(int cash, CargoSpace space,
+        Dictionary<string, TradePlanner.Price> livePrices)
     {
         var stock = new List<MarketBrowse.Product>();
         var seen = new HashSet<string>();
@@ -166,16 +167,27 @@ internal sealed partial class InterfacePreview
         PrepareLotPrices(node.GetUID(), Calendar.Instance?.DayStamp ?? -1);
         // The current node's existing ordinary rows provide stock without refreshing or generating any remote market.
         var products = node?.products;
+        bool wholesale = MarketUI.massTrade;
+        var market = wholesale ? BaseUIEx.MarketUI : null;
+        if (wholesale && market == null) return stock;
         for (int i = 0; products != null && i < products.Count; i++)
         {
             var product = products[i];
             var goods = product?.goods;
-            if (goods == null || product.category != MarketCategory.Cargo || product.qty <= 0) continue;
+            if (goods == null || product.category != MarketCategory.Cargo) continue;
             string id = goods.GetID();
-            if (string.IsNullOrEmpty(id) || !seen.Add(id)) continue;
+            if (string.IsNullOrEmpty(id)) continue;
+            bool tabula = tradeTab == TradeTab.Tabula;
             bool supplies = goods.IsSupply();
+            bool canSell = tabula && MarketUI.IsSellEnabled(product);
+            bool includeStock = (product.qty > 0 || (tabula && supplies)) && seen.Add(id);
+            if (!canSell && !includeStock) continue;
+            var quote = wholesale ? ReadWholesaleUnitQuote(market, product, goods) : product;
+            if (quote == null) continue;
+            if (canSell && quote.sellPrice > 0) livePrices.TryAdd(id, new TradePlanner.Price(quote.sellPrice, 0));
+            if (!includeStock) continue;
             var row = new MarketBrowse.Product(id, goods.GetName(), product.qty, goods.qtyPerSlot,
-                Math.Max(0, product.buyPrice), 0, supplies);
+                Math.Max(0, quote.buyPrice), 0, supplies);
             if (!supplies)
                 row = row with { LotPrices = ReadLotPrices(node, product, goods, row) };
             stock.Add(row);
@@ -190,6 +202,26 @@ internal sealed partial class InterfacePreview
             stock[i] = product with { BuyQuantity = available };
         }
         return stock;
+    }
+
+    /**
+        <summary>Reads the native single-unit quote without changing the displayed market row or its trade mode.</summary>
+    */
+    private MarketProduct ReadWholesaleUnitQuote(MarketUI market, MarketProduct product, Goods goods)
+    {
+        try
+        {
+            // Wholesale prices can cover a partial lot. Ask for the ordinary quote on a detached row.
+            var quote = new MarketProduct(product.category, goods, product.qty, product.defQtyRange,
+                product.defMarketRange, product.buyPrice, product.sellPrice, product.normalizedPrice);
+            market.UpdateGoodsPrice(quote, int.MaxValue, true, false);
+            return quote;
+        }
+        catch (Exception error)
+        {
+            ReportInterfaceReadError("pricing wholesale cargo per unit", error);
+            return null;
+        }
     }
 
     private void RenderMarketProducts(List<MarketBrowse.Deal> deals)
